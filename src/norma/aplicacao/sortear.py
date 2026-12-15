@@ -149,9 +149,9 @@ def apagar_lote(semana: int) -> int:
         apagadas = 0
         if amostras:
             apagadas = (
-                s.query(tabelas.Revisao).filter(tabelas.Revisao.amostra_id.in_(amostras)).delete(
-                    synchronize_session=False
-                )
+                s.query(tabelas.Revisao)
+                .filter(tabelas.Revisao.amostra_id.in_(amostras))
+                .delete(synchronize_session=False)
                 or 0
             )
             s.query(tabelas.Amostra).filter(tabelas.Amostra.lote_id == lote.id).delete(

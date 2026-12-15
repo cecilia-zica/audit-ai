@@ -68,9 +68,7 @@ def test_a_ia_so_aparece_depois_da_resposta(semana: None) -> None:
     with TestClient(criar_app()) as c:
         c.post("/jobs/semanal?semana=49&semente=2")
         amostra_id = c.get("/semanas/49/fila?responsavel=simone").json()[0]["amostra_id"]
-        revelacao = c.post(
-            f"/revisoes?amostra_id={amostra_id}&resposta=budget&autor=simone"
-        ).json()
+        revelacao = c.post(f"/revisoes?amostra_id={amostra_id}&resposta=budget&autor=simone").json()
         assert CAMPOS_DA_IA & set(revelacao)
 
 
