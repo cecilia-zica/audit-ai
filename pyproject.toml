@@ -1,0 +1,120 @@
+[project]
+name = "dona-norma"
+version = "0.1.0"
+description = "Dona Norma: auditoria continua da qualidade de uma IA de documentos de terceiros"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy>=2.0.36",
+    "numpy>=2.1",
+    "scipy>=1.14",
+    "statsmodels>=0.14",
+    "jinja2>=3.1",
+    "requests>=2.32",
+    "pillow>=11.0",
+    "streamlit>=1.41",
+    "plotly>=5.24",
+    "pandas>=2.2",
+    "torch>=2.5",
+    "transformers>=4.46",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "hypothesis>=6.115",
+    "httpx>=0.28",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "import-linter>=2.1",
+    "pre-commit>=4.0",
+    # dbt roda antes da demo, nunca durante: materializa os marts e sai.
+    "dbt-core>=1.12",
+    "dbt-duckdb>=1.12",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/norma"]
+
+[tool.ruff]
+src = ["src", "tests"]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
+# N818: os erros de dominio mantem o nome em portugues, como manda o glossario do produto.
+ignore = ["N818"]
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["norma"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["norma.dominio.*"]
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["statsmodels.*", "scipy.*", "transformers.*", "torch.*", "plotly.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.importlinter]
+root_package = "norma"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+# Versao de 3 dias: sem portas, a aplicacao fala com o adaptador direto.
+# A versao com portas esta em docs/desenho-do-codigo.md, para o produto completo.
+name = "Camadas: api -> aplicacao -> adaptadores -> dominio"
+type = "layers"
+layers = ["norma.api", "norma.aplicacao", "norma.adaptadores", "norma.dominio"]
+
+[[tool.importlinter.contracts]]
+name = "Dominio nao conhece framework nem I/O"
+type = "forbidden"
+source_modules = ["norma.dominio"]
+# pydantic entra na lista: o corpo que a IA auditada envia e um fato da borda e mora
+# em adaptadores/contrato_entrada.py. Sem isso a regra valia no texto e nao no build.
+forbidden_modules = [
+    "fastapi",
+    "sqlalchemy",
+    "pydantic",
+    "requests",
+    "os",
+    "pathlib",
+    "logging",
+]
+
+[[tool.importlinter.contracts]]
+name = "Aplicacao nao faz estatistica na mao"
+type = "forbidden"
+source_modules = ["norma.aplicacao"]
+forbidden_modules = ["numpy", "scipy", "statsmodels", "fastapi"]
+# A regra e sobre import direto: chamar dominio.estatistica, que usa scipy, e o desenho.
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "As IAs auditadas nao entram no produto"
+type = "forbidden"
+source_modules = ["norma"]
+forbidden_modules = ["ia_auditada", "ia_gemini"]
