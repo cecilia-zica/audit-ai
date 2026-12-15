@@ -13,7 +13,6 @@ htmlcov/
 dist/
 build/
 *.egg-info/
-analise/resultados/
 data/
 *.db
 demo_backup.db
