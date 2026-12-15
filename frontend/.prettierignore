@@ -1,0 +1,4 @@
+# tokens.css is the design system's file, not the panel's. The panel consumes it
+# and never reformats it.
+src/estilo/tokens.css
+dist

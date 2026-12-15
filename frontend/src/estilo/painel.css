@@ -1,0 +1,2960 @@
+/* Dona Norma — component classes.
+ * Every colour here comes from a token in tokens.css; what is written in px is
+ * geometry only. Layout grammar: a dark frame with a large radius, a light
+ * dashboard floating inside it, a sidebar of ~18% and a content column of header
+ * plus grid.
+ *
+ * Depth is a scale with meaning, not decoration:
+ *   level 0  the page and sunken wells          no shadow
+ *   level 1  configuration and reference cards  --sen-sombra-1
+ *   level 2  the card that answers the screen   --sen-sombra-2 + brand shape
+ *   level 3  the top bar, which floats over it  --sen-sombra-2 + blur
+ */
+
+/* ------------------------------------------------------------------ moldura */
+
+/* A casca do aplicativo ocupa a tela exata e nao rola.
+ *
+ * Enquanto o documento inteiro rolava, a moldura ficava parada e o conteudo passava
+ * por fora dela: os numeros eram cortados ao meio na borda e o cabecalho subia por
+ * cima do acabamento. Quem rola agora e so a coluna de conteudo, por dentro, entao a
+ * moldura continua inteira em qualquer posicao da pagina. */
+.sen-moldura {
+  height: 100dvh;
+  padding: clamp(8px, 2.2vw, 40px);
+  overflow: hidden;
+  background: var(--sen-cor-fundo-inverso);
+  border-radius: clamp(12px, 4vw, 64px);
+}
+
+.sen-painel {
+  display: flex;
+  max-width: 100%;
+  align-items: stretch;
+  height: 100%;
+  overflow: clip;
+  background: var(--sen-cor-fundo-base);
+  border-radius: var(--sen-forma-marca-g);
+  box-shadow: var(--sen-sombra-3);
+}
+
+/* Full viewport height and sticky, so the navigation can scroll on its own while
+ * the person's area stays anchored to the foot of the window on every screen. */
+/* Nao precisa mais grudar: a casca nao rola, entao a lateral so acompanha a altura. */
+.sen-lateral {
+  display: flex;
+  flex: 0 0 18%;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--sen-esp-6) var(--sen-esp-5);
+  background: var(--sen-cor-fundo-superficie);
+  border-right: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+}
+
+.sen-lateral .sen-abas {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* Below the sidebar's width the frame stacks: the navigation becomes a strip at
+ * the top instead of disappearing, because four screens with no way to reach three
+ * of them is not a responsive layout. */
+@media (max-width: 899px) {
+  /* Empilhado, a casca volta a rolar junto com a pagina: a faixa de navegacao ja
+     come boa parte de uma tela de telefone, e prender o conteudo numa janela menor
+     ainda deixaria sobrando uma tira de rolagem de poucos centimetros. */
+  .sen-moldura {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .sen-painel {
+    flex-direction: column;
+    height: auto;
+    min-height: calc(100dvh - 2 * clamp(8px, 2.2vw, 40px));
+  }
+
+  .sen-conteudo {
+    overflow-y: visible;
+    padding-bottom: clamp(120px, 12vw, 160px);
+  }
+
+  .sen-lateral {
+    position: static;
+    flex: 0 0 auto;
+    height: auto;
+    width: 100%;
+    padding: var(--sen-esp-5);
+    border-right: 0;
+    border-bottom: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+  }
+
+  .dn-marca {
+    margin-bottom: var(--sen-esp-4);
+  }
+
+  .sen-abas {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--sen-esp-2);
+  }
+
+  .sen-aba {
+    width: auto;
+    border-left: 0;
+    border-bottom: var(--sen-traco-medio) solid transparent;
+    border-radius: var(--sen-raio-controle) var(--sen-raio-controle) 0 0;
+  }
+
+  .sen-aba[aria-current="page"] {
+    border-bottom-color: var(--sen-cor-marca);
+    border-left-color: transparent;
+  }
+
+
+  .sen-lateral .sen-abas {
+    overflow-y: visible;
+  }
+
+  /* On a phone the sidebar is the menu, and the person's area stays at its end. */
+  .sen-lateral-rodape {
+    position: static;
+    width: 100%;
+    margin-top: var(--sen-esp-4);
+  }
+}
+
+.sen-logo {
+  margin: 0 0 var(--sen-esp-7);
+  font-size: var(--sen-tipo-titulo-1-tam);
+  line-height: var(--sen-tipo-titulo-1-alt);
+  font-weight: var(--sen-peso-extralight);
+  color: var(--sen-cor-texto-forte);
+}
+
+.sen-logo b {
+  font-weight: var(--sen-peso-semibold);
+  color: var(--sen-cor-marca-texto);
+}
+
+
+.sen-conteudo {
+  flex: 1 1 auto;
+  min-width: 0;
+  /* `min-height: 0` e o que deixa um filho de flex encolher ate poder rolar sozinho. */
+  min-height: 0;
+  max-width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 clamp(12px, 1.9vw, 32px) clamp(40px, 5vw, 72px);
+}
+
+/* Level 3: the bar floats over the content that scrolls under it. */
+.sen-cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: var(--sen-z-cabecalho);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sen-esp-5);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72px;
+  padding: var(--sen-esp-4) clamp(12px, 1.5vw, 24px);
+  margin: 0 calc(-1 * clamp(12px, 1.9vw, 32px)) clamp(20px, 2.4vw, 32px);
+  /* Opaco: o conteudo passa por baixo dele e, a 82%, aparecia fantasma por tras. */
+  background: var(--sen-cor-fundo-base);
+  border-bottom: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+  border-bottom-left-radius: var(--sen-raio-cartao);
+  border-bottom-right-radius: var(--sen-raio-cartao);
+  box-shadow: var(--sen-sombra-2);
+}
+
+.sen-titulo-tela {
+  margin: 0;
+  font-size: clamp(22px, 1.7vw, 32px);
+  line-height: var(--sen-tipo-display-alt);
+  font-weight: var(--sen-peso-extralight);
+  color: var(--sen-cor-texto-forte);
+}
+
+.sen-migalha {
+  margin: var(--sen-esp-1) 0 0;
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+}
+
+.sen-controles-do-topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sen-esp-5);
+  align-items: flex-end;
+}
+
+/* --------------------------------------------------------- aviso do modo demo */
+
+.sen-aviso-demo {
+  display: flex;
+  gap: var(--sen-esp-4);
+  align-items: center;
+  padding: var(--sen-esp-4) var(--sen-esp-5);
+  margin-bottom: clamp(16px, 2vw, 24px);
+  font-size: var(--sen-tipo-corpo-tam);
+  color: var(--sen-cor-info-texto);
+  background: var(--sen-cor-info-tenue);
+  border: var(--sen-traco-fino) solid var(--sen-cor-info-borda);
+  border-left: var(--sen-traco-destaque) solid var(--sen-cor-info-marca);
+  border-radius: var(--sen-raio-cartao);
+}
+
+.sen-aviso-demo strong {
+  font-size: var(--sen-tipo-etiqueta-tam);
+  font-weight: var(--sen-peso-semibold);
+  letter-spacing: var(--sen-tipo-etiqueta-espaco);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------- abas */
+
+.sen-abas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sen-esp-1);
+}
+
+.sen-aba {
+  display: flex;
+  gap: var(--sen-esp-3);
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--sen-esp-4);
+  font: inherit;
+  font-size: var(--sen-tipo-corpo-tam);
+  color: var(--sen-cor-texto-suave);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-left: var(--sen-traco-medio) solid transparent;
+  border-radius: var(--sen-raio-controle);
+  transition: background var(--sen-mov-rapido) var(--sen-mov-curva);
+}
+
+.sen-aba:hover {
+  background: var(--sen-cor-fundo-afundado);
+}
+
+.sen-aba[aria-current="page"] {
+  font-weight: var(--sen-peso-semibold);
+  color: var(--sen-cor-texto-forte);
+  background: var(--sen-cor-marca-tenue);
+  border-left-color: var(--sen-cor-marca);
+  box-shadow: var(--sen-sombra-1);
+}
+
+.sen-aba-marca {
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  background: var(--sen-cor-alerta-marca);
+  border-radius: var(--sen-raio-pilula);
+}
+
+/* ------------------------------------------------------------------- grades */
+
+/* The vertical rhythm of a screen: one gap token, used everywhere. */
+.sen-grade {
+  display: grid;
+  gap: clamp(16px, 2vw, 28px);
+  align-content: start;
+  min-width: 0;
+}
+
+/* A grid item defaults to min-content width, which is what lets a long word or a
+ * wide table push a card past its parent's edge. Nothing in this panel does that. */
+.sen-grade > *,
+.sen-coluna > *,
+.sen-colunas > *,
+.sen-consequencia > *,
+.sen-grupo > * {
+  min-width: 0;
+}
+
+.sen-grade-2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+}
+
+/* Two columns that stack independently: a short card never leaves a hole under a
+ * tall neighbour, which is what an auto-fit grid does with forms of unequal size. */
+.sen-colunas {
+  display: grid;
+  gap: clamp(16px, 2vw, 28px);
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  align-items: start;
+}
+
+.sen-coluna {
+  display: grid;
+  gap: clamp(16px, 2vw, 28px);
+  align-content: start;
+}
+
+.sen-grade-revisao {
+  grid-template-columns: minmax(0, 1.8fr) minmax(min(300px, 100%), 1fr);
+}
+
+@media (max-width: 860px) {
+  /* Two columns that stack independently: a short card never leaves a hole under a
+ * tall neighbour, which is what an auto-fit grid does with forms of unequal size. */
+  .sen-colunas {
+    display: grid;
+    gap: clamp(16px, 2vw, 28px);
+    grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+    align-items: start;
+  }
+
+  .sen-coluna {
+    display: grid;
+    gap: clamp(16px, 2vw, 28px);
+    align-content: start;
+  }
+
+  .sen-grade-revisao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------------ cartões */
+
+.sen-cartao {
+  min-width: 0;
+  padding: clamp(16px, 1.5vw, 28px);
+  background: var(--sen-cor-fundo-superficie);
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+  border-radius: var(--sen-raio-cartao);
+  box-shadow: var(--sen-sombra-1);
+}
+
+/* Level 2: the card that answers the screen sits higher and wears the brand shape. */
+.sen-cartao--assinatura {
+  border-radius: var(--sen-forma-marca-m);
+  box-shadow: var(--sen-sombra-3);
+}
+
+/* The one object that owns a screen needs no card around it. */
+.dn-dominante {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 32px);
+  background: var(--sen-cor-fundo-superficie);
+  border-radius: var(--sen-forma-marca-m);
+  box-shadow: var(--sen-sombra-3);
+}
+
+.sen-cartao--recomendado {
+  border-color: var(--sen-cor-marca);
+}
+
+.sen-cartao-titulo {
+  margin: 0 0 var(--sen-esp-5);
+  font-size: var(--sen-tipo-titulo-2-tam);
+  line-height: var(--sen-tipo-titulo-2-alt);
+  font-weight: var(--sen-peso-semibold);
+  color: var(--sen-cor-texto-forte);
+}
+
+.sen-cartao-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sen-esp-4);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--sen-esp-5);
+}
+
+.sen-cartao-cabecalho .sen-cartao-titulo {
+  margin: 0;
+}
+
+/* Children of a card keep one rhythm, so no block needs its own margin. */
+.sen-cartao > * + * {
+  margin-top: var(--sen-esp-5);
+}
+
+.sen-cartao > .sen-cartao-cabecalho + * {
+  margin-top: 0;
+}
+
+.sen-etiqueta {
+  display: block;
+  font-size: var(--sen-tipo-etiqueta-tam);
+  line-height: var(--sen-tipo-etiqueta-alt);
+  font-weight: var(--sen-peso-semibold);
+  letter-spacing: var(--sen-tipo-etiqueta-espaco);
+  text-transform: uppercase;
+  color: var(--sen-cor-texto-suave);
+}
+
+.sen-apoio {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--sen-tipo-apoio-tam);
+  line-height: var(--sen-tipo-apoio-alt);
+  color: var(--sen-cor-texto-suave);
+}
+
+/* ---------------------------------------------------------- placa de número */
+
+/* The label and the figure share one left axis. A number that drifts away from
+ * its own title reads as belonging to the next column. */
+.sen-placa {
+  display: grid;
+  gap: var(--sen-esp-2);
+  justify-items: start;
+  min-width: 0;
+  text-align: left;
+}
+
+.sen-placa > * {
+  max-width: 100%;
+}
+
+.sen-placa-topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sen-esp-2) var(--sen-esp-3);
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+}
+
+.sen-placa-topo .sen-etiqueta {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sen-placa-valor {
+  display: block;
+  font-size: var(--sen-tipo-numero-g-tam);
+  line-height: 1.1;
+  font-weight: var(--sen-peso-extralight);
+  color: var(--sen-cor-texto-forte);
+  text-align: left;
+}
+
+.sen-placa .sen-apoio {
+  text-align: left;
+}
+
+/* Digits align with each other without forcing the block to the right edge. */
+.sen-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.sen-unidade {
+  font-weight: var(--sen-peso-regular);
+  color: var(--sen-cor-texto-suave);
+}
+
+/* --------------------------------------------------------------- pílula */
+
+.sen-pilula {
+  display: inline-flex;
+  gap: var(--sen-esp-2);
+  align-items: center;
+  padding: 2px 8px;
+  font-size: var(--sen-tipo-etiqueta-tam);
+  line-height: var(--sen-tipo-etiqueta-alt);
+  font-weight: var(--sen-peso-semibold);
+  letter-spacing: var(--sen-tipo-etiqueta-espaco);
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: var(--sen-traco-fino) solid;
+  border-radius: var(--sen-raio-pilula);
+}
+
+.sen-pilula::before {
+  width: 6px;
+  height: 6px;
+  content: "";
+  background: currentColor;
+  border-radius: var(--sen-raio-pilula);
+}
+
+.sen-pilula--ok {
+  color: var(--sen-cor-ok-texto);
+  background: var(--sen-cor-ok-tenue);
+  border-color: var(--sen-cor-ok-borda);
+}
+
+.sen-pilula--atencao {
+  color: var(--sen-cor-atencao-texto);
+  background: var(--sen-cor-atencao-tenue);
+  border-color: var(--sen-cor-atencao-borda);
+}
+
+.sen-pilula--alerta {
+  color: var(--sen-cor-alerta-texto);
+  background: var(--sen-cor-alerta-tenue);
+  border-color: var(--sen-cor-alerta-borda);
+}
+
+.sen-pilula--informacao {
+  color: var(--sen-cor-info-texto);
+  background: var(--sen-cor-info-tenue);
+  border-color: var(--sen-cor-info-borda);
+}
+
+.sen-pilula--neutro {
+  color: var(--sen-cor-texto-suave);
+  background: var(--sen-cor-fundo-afundado);
+  border-color: var(--sen-cor-borda-sutil);
+}
+
+/* -------------------------------------------------------------- botões */
+
+.sen-botao {
+  display: inline-flex;
+  gap: var(--sen-esp-3);
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--sen-esp-5);
+  font: inherit;
+  font-size: var(--sen-tipo-etiqueta-tam);
+  font-weight: var(--sen-peso-semibold);
+  letter-spacing: var(--sen-tipo-etiqueta-espaco);
+  text-transform: uppercase;
+  cursor: pointer;
+  border: var(--sen-traco-fino) solid transparent;
+  border-radius: var(--sen-raio-controle);
+  transition:
+    background var(--sen-mov-rapido) var(--sen-mov-curva),
+    box-shadow var(--sen-mov-rapido) var(--sen-mov-curva),
+    transform var(--sen-mov-rapido) var(--sen-mov-curva);
+}
+
+.sen-botao[disabled] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.sen-botao--primario {
+  color: var(--sen-cor-marca-sobre);
+  background: var(--sen-cor-marca);
+  box-shadow: var(--sen-sombra-1);
+}
+
+.sen-botao--primario:hover:not([disabled]) {
+  background: var(--sen-cor-marca-forte);
+  box-shadow: var(--sen-sombra-2);
+  transform: translateY(-1px);
+}
+
+.sen-botao--primario:active:not([disabled]) {
+  box-shadow: none;
+  transform: translateY(0);
+}
+
+.sen-botao--secundario {
+  color: var(--sen-cor-texto-forte);
+  background: var(--sen-cor-fundo-superficie);
+  border-color: var(--sen-cor-borda-forte);
+}
+
+.sen-botao--secundario:hover:not([disabled]) {
+  background: var(--sen-cor-fundo-afundado);
+  box-shadow: var(--sen-sombra-1);
+}
+
+.sen-botao--texto {
+  min-height: 36px;
+  padding: 0 var(--sen-esp-3);
+  color: var(--sen-cor-marca-texto);
+  background: none;
+}
+
+/* --------------------------------------------------------------- tabela */
+
+.sen-tabela {
+  width: 100%;
+  font-size: var(--sen-tipo-corpo-tam);
+  border-collapse: collapse;
+}
+
+/* Uniform density: one row height, one cell padding, everywhere. */
+.sen-tabela th,
+.sen-tabela td {
+  height: var(--sen-altura-linha-tabela);
+  padding: var(--sen-esp-2) var(--sen-esp-3);
+  border-bottom: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+}
+
+.sen-tabela th:first-child,
+.sen-tabela td:first-child {
+  padding-left: var(--sen-esp-4);
+}
+
+.sen-tabela th:last-child,
+.sen-tabela td:last-child {
+  padding-right: var(--sen-esp-4);
+}
+
+.sen-tabela thead th {
+  font-size: var(--sen-tipo-etiqueta-tam);
+  line-height: var(--sen-tipo-etiqueta-alt);
+  font-weight: var(--sen-peso-semibold);
+  letter-spacing: var(--sen-tipo-etiqueta-espaco);
+  text-transform: uppercase;
+  color: var(--sen-cor-texto-suave);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sen-tabela tbody th {
+  font-weight: var(--sen-peso-regular);
+  text-align: left;
+}
+
+.sen-tabela thead th.sen-numero,
+.sen-tabela tbody td.sen-numero {
+  text-align: right;
+}
+
+.sen-tabela tbody tr:nth-child(even) {
+  background: var(--sen-cor-fundo-afundado);
+}
+
+.sen-tabela tbody tr.sen-linha--alerta {
+  background: var(--sen-cor-alerta-tenue);
+  box-shadow: inset var(--sen-traco-destaque) 0 0 0 var(--sen-cor-alerta-marca);
+}
+
+.sen-tabela tfoot td,
+.sen-tabela tfoot th {
+  font-weight: var(--sen-peso-semibold);
+  background: var(--sen-cor-fundo-afundado);
+  border-bottom: 0;
+}
+
+.sen-celula-banda {
+  width: 140px;
+}
+
+.sen-rolagem {
+  overflow-x: auto;
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+  border-radius: var(--sen-raio-controle);
+}
+
+.sen-rolagem .sen-tabela tbody tr:last-child td,
+.sen-rolagem .sen-tabela tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+/* ------------------------------------------------------------ fila cega */
+
+.sen-poco {
+  display: grid;
+  place-items: center;
+  min-height: clamp(360px, 52vw, 760px);
+  padding: var(--sen-esp-5);
+  background: var(--sen-cor-fundo-afundado);
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+  border-radius: var(--sen-forma-marca-m);
+  box-shadow: inset 0 2px 8px rgb(0 0 0 / 6%);
+}
+
+.sen-poco img {
+  max-width: 100%;
+  max-height: clamp(340px, 50vw, 720px);
+  border-radius: var(--sen-raio-marca-p);
+  box-shadow: var(--sen-sombra-2);
+}
+
+.sen-poco-vazio {
+  max-width: 34ch;
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+  text-align: center;
+}
+
+.sen-escolhas {
+  display: grid;
+  gap: var(--sen-esp-2);
+  margin: 0 0 var(--sen-esp-5);
+  padding: 0;
+  border: 0;
+}
+
+.sen-escolha {
+  display: flex;
+  gap: var(--sen-esp-3);
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--sen-esp-4);
+  cursor: pointer;
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-media);
+  border-radius: var(--sen-raio-campo);
+  transition: background var(--sen-mov-rapido) var(--sen-mov-curva);
+}
+
+.sen-escolha:hover {
+  background: var(--sen-cor-fundo-afundado);
+}
+
+.sen-escolha:has(input:checked) {
+  background: var(--sen-cor-marca-tenue);
+  border-color: var(--sen-cor-marca);
+  box-shadow: var(--sen-sombra-1);
+}
+
+.sen-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sen-esp-3);
+}
+
+/* ------------------------------------------------------------- revelação */
+
+.sen-revelacao {
+  padding: var(--sen-esp-5);
+  background: var(--sen-cor-ia-tenue);
+  border: var(--sen-traco-fino) solid var(--sen-cor-ia-borda);
+  border-radius: var(--sen-raio-cartao);
+  box-shadow: var(--sen-sombra-1);
+}
+
+.sen-revelacao .sen-etiqueta {
+  color: var(--sen-cor-ia-texto);
+}
+
+.sen-par {
+  display: flex;
+  gap: var(--sen-esp-4);
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--sen-esp-3) 0;
+  border-bottom: var(--sen-traco-fino) solid var(--sen-cor-ia-borda);
+}
+
+.sen-par:last-child {
+  border-bottom: 0;
+}
+
+/* --------------------------------------------------------------- estados */
+
+.sen-estado {
+  display: grid;
+  gap: var(--sen-esp-3);
+  justify-items: center;
+  padding: var(--sen-esp-7) var(--sen-esp-5);
+  text-align: center;
+  background: var(--sen-cor-fundo-afundado);
+  border: var(--sen-traco-fino) dashed var(--sen-cor-borda-media);
+  border-radius: var(--sen-raio-cartao);
+}
+
+.sen-estado p {
+  max-width: 54ch;
+  margin: 0;
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+}
+
+/* ---------------------------------------------------------------- campos */
+
+.sen-campo {
+  display: grid;
+  gap: var(--sen-esp-2);
+  min-width: 0;
+}
+
+.sen-campo > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sen-campo input[type="number"],
+.sen-campo input[type="text"],
+.sen-campo select,
+.sen-campo textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--sen-esp-3);
+  font: inherit;
+  color: var(--sen-cor-texto-forte);
+  background: var(--sen-cor-fundo-superficie);
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-media);
+  border-radius: var(--sen-raio-campo);
+}
+
+.sen-caixa {
+  display: flex;
+  gap: var(--sen-esp-3);
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.sen-caixa input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--sen-cor-marca);
+}
+
+/* A group of controls that belong together, inside a card. */
+.sen-grupo {
+  display: grid;
+  gap: var(--sen-esp-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  padding: var(--sen-esp-5);
+  background: var(--sen-cor-fundo-afundado);
+  border-radius: var(--sen-raio-controle);
+}
+
+.sen-grupo-titulo {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--sen-tipo-titulo-3-tam);
+  font-weight: var(--sen-peso-semibold);
+  color: var(--sen-cor-texto-forte);
+}
+
+.sen-grupo-nota {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+}
+
+/* ------------------------------------------------------- consequência */
+
+.sen-consequencia {
+  display: grid;
+  gap: var(--sen-esp-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  align-items: start;
+}
+
+/* A label that wraps to two lines must not push its own figure out of the row. */
+.sen-consequencia .sen-placa-topo {
+  min-height: calc(2 * var(--sen-tipo-etiqueta-tam) * var(--sen-tipo-etiqueta-alt));
+  align-items: flex-start;
+}
+
+.sen-delta {
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+}
+
+/* Only a table or a chart may scroll sideways, and each does it inside its own
+ * wrapper. Nothing else in the panel is allowed to overflow horizontally. */
+.sen-cartao,
+.sen-grade,
+.sen-colunas,
+.sen-coluna,
+.sen-grupo,
+.sen-consequencia,
+.dn-fala {
+  overflow-x: clip;
+}
+
+/* A labelled block inside a card, with its own breathing room. */
+.sen-bloco {
+  display: grid;
+  gap: var(--sen-esp-3);
+  min-width: 0;
+  padding-top: var(--sen-esp-4);
+  border-top: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+}
+
+/* ------------------------------------------------------------ utilitários */
+
+.sen-entre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sen-esp-4);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sen-lista-limpa {
+  margin: 0;
+  padding-left: var(--sen-esp-5);
+  overflow-wrap: anywhere;
+  font-size: var(--sen-tipo-apoio-tam);
+  line-height: var(--sen-tipo-apoio-alt);
+  color: var(--sen-cor-texto-medio);
+}
+
+.sen-lista-limpa li + li {
+  margin-top: var(--sen-esp-2);
+}
+
+.sen-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------- Dona Norma */
+
+/* The artwork is 664x640 and is never stretched: the ratio is declared once here
+ * and the image is contained, so no container can squeeze her. */
+.dn-norma {
+  display: block;
+  flex: 0 0 auto;
+  margin: 0;
+  line-height: 0;
+  animation: dn-entrada var(--sen-mov-padrao) var(--sen-mov-curva) both;
+}
+
+.dn-norma-face {
+  display: block;
+  width: auto;
+  height: var(--dn-norma-altura, 96px);
+  aspect-ratio: 626 / 640;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgb(24 26 39 / 18%));
+}
+
+.dn-norma--p {
+  --dn-norma-altura: 44px;
+}
+
+.dn-norma--m {
+  --dn-norma-altura: 96px;
+}
+
+.dn-norma--g {
+  --dn-norma-altura: 150px;
+}
+
+.dn-norma--canto {
+  --dn-norma-altura: clamp(72px, 7vw, 104px);
+}
+
+/* No scale anywhere near her: a face that zooms while it talks is unwatchable. */
+@keyframes dn-entrada {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dn-flutua {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* The idle float is 4px over five seconds — a person breathing, not a mascot
+ * bouncing. Both loops are off for anyone who asked for less movement. */
+/* She breathes while she is quiet and freezes while she speaks, so the only thing
+ * moving during a sentence is her mouth. Both loops are off for anyone who asked
+ * for less movement. */
+@media (prefers-reduced-motion: no-preference) {
+  .dn-norma--flutua:not(.dn-norma--falando) .dn-norma-face {
+    animation: dn-flutua 5s ease-in-out infinite;
+  }
+}
+
+.dn-fala {
+  display: flex;
+  gap: var(--sen-esp-5);
+  align-items: center;
+  min-width: 0;
+  padding: var(--sen-esp-6) var(--sen-esp-5);
+  background: var(--sen-cor-fundo-afundado);
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+  border-radius: var(--sen-forma-marca-m);
+}
+
+@media (max-width: 560px) {
+  .dn-fala {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+.dn-fala-balao {
+  display: grid;
+  gap: var(--sen-esp-2);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dn-fala-titulo {
+  font-size: var(--sen-tipo-titulo-3-tam);
+  line-height: var(--sen-tipo-titulo-3-alt);
+  font-weight: var(--sen-peso-semibold);
+  color: var(--sen-cor-texto-forte);
+}
+
+.dn-fala-corpo {
+  max-width: 62ch;
+  font-size: var(--sen-tipo-apoio-tam);
+  line-height: var(--sen-tipo-apoio-alt);
+  color: var(--sen-cor-texto-suave);
+}
+
+.dn-fala-corpo p {
+  margin: 0;
+}
+
+/* She rides in the sidebar as a living wordmark, small and calm. */
+.dn-marca {
+  display: flex;
+  gap: var(--sen-esp-3);
+  align-items: center;
+  min-width: 0;
+  margin: 0 0 var(--sen-esp-7);
+}
+
+.dn-marca-nome {
+  margin: 0;
+  font-size: var(--sen-tipo-titulo-1-tam);
+  line-height: 1.1;
+  font-weight: var(--sen-peso-extralight);
+  color: var(--sen-cor-texto-forte);
+}
+
+.dn-marca-nome b {
+  font-weight: var(--sen-peso-semibold);
+  color: var(--sen-cor-marca-texto);
+}
+
+/* Beside a figure she is a reaction, not a portrait: small and inline. */
+.dn-ao-lado {
+  display: flex;
+  gap: var(--sen-esp-4);
+  align-items: center;
+  min-width: 0;
+}
+
+.dn-ao-lado > * {
+  min-width: 0;
+}
+
+/* ------------------------------------------------- o canto da Dona Norma */
+
+/* She sits in the bottom-left corner, above the content and clear of it. The
+ * content column already keeps a bottom margin wide enough that she never lands on
+ * a control. */
+/* She lives in the bottom-left gutter and the bubble opens straight up, so her
+ * whole footprint stays in the margin instead of lying across a card. */
+/* Ela mora dentro da barra lateral, empurrada para o pé dela pelo `margin-top`,
+ * logo acima da área da pessoa. Presa ao canto da janela ela ficava fora da
+ * barra, porque a moldura tem recuo próprio, e a posição mudava de tela para
+ * tela conforme a altura do balão. */
+.dn-palco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sen-esp-2);
+  align-items: flex-start;
+  margin-top: auto;
+  margin-bottom: var(--sen-esp-5);
+  min-width: 0;
+}
+
+/* Clickable without ever resizing her: the affordance is the cursor, a deeper
+ * shadow on hover and a real focus ring. Nothing scales her face, at any moment. */
+.dn-palco-botao {
+  display: block;
+  flex: 0 0 auto;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--sen-raio-pilula);
+}
+
+/* Quiet while she has nothing to say, present again when she does. */
+.dn-palco-botao {
+  opacity: 0.7;
+  transition: opacity var(--sen-mov-rapido) var(--sen-mov-curva);
+}
+
+.dn-palco-botao:hover,
+.dn-palco-botao:focus-visible,
+.dn-palco-botao:has(.dn-norma--falando) {
+  opacity: 1;
+}
+
+.dn-palco-botao:hover .dn-norma-face {
+  filter: drop-shadow(0 10px 20px rgb(92 92 255 / 35%));
+}
+
+.dn-palco-botao:focus-visible {
+  outline: var(--sen-traco-medio) solid var(--sen-foco-cor);
+  outline-offset: var(--sen-foco-deslocamento);
+}
+
+/* The balloon is read, never clicked. Without this it inherits the stage's
+ * `pointer-events: auto` and swallows clicks meant for whatever sits under it. */
+.dn-balao {
+  position: relative;
+  width: 100%;
+  pointer-events: none;
+  padding: var(--sen-esp-4) var(--sen-esp-5);
+  margin: 0;
+  font-size: var(--sen-tipo-apoio-tam);
+  line-height: var(--sen-tipo-apoio-alt);
+  color: var(--sen-cor-texto-forte);
+  overflow-wrap: anywhere;
+  /* Fundo afundado, e não elevado: no tema claro a barra lateral e o `elevado` são
+   * os dois branco puro, então o balão sumia dentro dela. O afundado contrasta com
+   * a barra nos dois temas, que é o que ele precisa fazer aqui. */
+  background: var(--sen-cor-fundo-afundado);
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-media);
+  border-radius: var(--sen-raio-marca-m) var(--sen-raio-marca-m) var(--sen-raio-marca-m) var(--sen-esp-2);
+  text-wrap: pretty;
+  box-shadow: var(--sen-sombra-3);
+  transform-origin: bottom left;
+  animation: dn-balao-entra var(--sen-mov-padrao) var(--sen-mov-curva) both;
+}
+
+@keyframes dn-balao-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Outra sobra da versao flutuante: `right` nao faz nada num elemento de fluxo, e o
+ * `width: auto` ja e o padrao. A regra inteira saiu. */
+
+/* ------------------------------------------------------------- a entrada */
+
+.dn-entrada {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: clamp(16px, 4vw, 48px);
+  background: var(--sen-cor-fundo-inverso);
+}
+
+.dn-entrada-cartao {
+  display: grid;
+  gap: clamp(24px, 3.4vw, 40px);
+  width: min(560px, 100%);
+  min-width: 0;
+  padding: clamp(24px, 4vw, 56px);
+  background: var(--sen-cor-fundo-superficie);
+  border-radius: var(--sen-forma-marca-g);
+  box-shadow: var(--sen-sombra-3);
+}
+
+.dn-entrada-marca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sen-esp-5);
+  align-items: center;
+  min-width: 0;
+}
+
+.dn-entrada-marca > div {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.dn-entrada-nome {
+  margin: 0 0 var(--sen-esp-2);
+  font-size: var(--sen-tipo-display-tam);
+  line-height: var(--sen-tipo-display-alt);
+  font-weight: var(--sen-peso-extralight);
+  color: var(--sen-cor-texto-forte);
+}
+
+.dn-entrada-nome b {
+  font-weight: var(--sen-peso-semibold);
+  color: var(--sen-cor-marca-texto);
+}
+
+/* The logo is a 1:1 medallion and is never stretched. */
+.dn-logo {
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: var(--sen-raio-pilula);
+}
+
+.dn-logo--p {
+  height: 36px;
+}
+
+.dn-logo--g {
+  height: clamp(72px, 10vw, 104px);
+}
+
+.dn-entrada-google {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sen-esp-3);
+  align-items: center;
+}
+
+.dn-entrada-lista {
+  display: grid;
+  gap: var(--sen-esp-4);
+  min-width: 0;
+}
+
+.dn-pessoas {
+  display: grid;
+  gap: var(--sen-esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dn-pessoa {
+  display: flex;
+  gap: var(--sen-esp-4);
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  min-width: 0;
+  padding: var(--sen-esp-4);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: var(--sen-cor-fundo-superficie);
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-media);
+  border-radius: var(--sen-raio-controle);
+  transition:
+    background var(--sen-mov-rapido) var(--sen-mov-curva),
+    box-shadow var(--sen-mov-rapido) var(--sen-mov-curva);
+}
+
+.dn-pessoa:hover {
+  background: var(--sen-cor-marca-tenue);
+  border-color: var(--sen-cor-marca);
+  box-shadow: var(--sen-sombra-2);
+}
+
+.dn-pessoa-texto {
+  display: grid;
+  gap: var(--sen-esp-1);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dn-pessoa-texto strong {
+  color: var(--sen-cor-texto-forte);
+}
+
+.dn-sessao {
+  display: flex;
+  gap: var(--sen-esp-3);
+  align-items: center;
+  min-width: 0;
+}
+
+.dn-sessao-nome {
+  display: grid;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* A long name shortens instead of pushing out of the sidebar. */
+.dn-sessao-nome > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dn-sessao-nome strong {
+  font-size: var(--sen-tipo-corpo-tam);
+  color: var(--sen-cor-texto-forte);
+}
+
+/* --------------------------------------------------------- meu trabalho */
+
+.dn-progresso {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sen-esp-6);
+  align-items: center;
+  min-width: 0;
+}
+
+.dn-progresso-numeros {
+  display: grid;
+  gap: var(--sen-esp-5);
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+/* ------------------------------------------------- o rodapé da sidebar */
+
+/* The person's area is anchored to the foot of the sidebar and never moves: same
+ * place, same size, every screen and every role. Quiet enough not to compete with
+ * the navigation, findable without hunting. */
+.sen-lateral-rodape {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: var(--sen-esp-3);
+  align-items: center;
+  min-width: 0;
+  margin-top: auto;
+  padding-top: var(--sen-esp-4);
+  background: var(--sen-cor-fundo-superficie);
+  border-top: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+}
+
+.sen-lateral-rodape .sen-botao--texto {
+  padding: 0 var(--sen-esp-2);
+  color: var(--sen-cor-texto-suave);
+  opacity: 0.7;
+  transition: opacity var(--sen-mov-rapido) var(--sen-mov-curva);
+}
+
+.sen-lateral-rodape:hover .sen-botao--texto,
+.sen-lateral-rodape .sen-botao--texto:focus-visible {
+  color: var(--sen-cor-marca-texto);
+  opacity: 1;
+}
+
+.dn-inicial {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: var(--sen-tipo-apoio-tam);
+  font-weight: var(--sen-peso-semibold);
+  color: var(--sen-cor-texto-medio);
+  background: var(--sen-cor-fundo-afundado);
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+  border-radius: var(--sen-raio-pilula);
+}
+
+.dn-sessao-nome .sen-etiqueta {
+  font-size: 10px;
+  color: var(--sen-cor-texto-suave);
+  opacity: 0.8;
+}
+
+/* ------------------------------------------- a rubrica de revisão */
+
+.dn-criterios,
+.dn-veredito-doc {
+  display: grid;
+  gap: var(--sen-esp-3);
+  margin: 0 0 var(--sen-esp-5);
+  padding: var(--sen-esp-4);
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+  border-radius: var(--sen-raio-controle);
+}
+
+.dn-veredito-doc {
+  background: var(--sen-cor-fundo-afundado);
+}
+
+/* O porquê da reprovação é parte do veredito, com folga para não colar no botão. */
+.dn-veredito-porque {
+  margin-top: var(--sen-esp-4);
+}
+
+.dn-criterio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sen-esp-3);
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.dn-criterio-texto {
+  flex: 1 1 160px;
+  min-width: 0;
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-medio);
+}
+
+.dn-criterio-botoes {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--sen-esp-2);
+}
+
+.dn-marca {
+  display: inline-flex;
+  gap: var(--sen-esp-2);
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--sen-esp-3);
+  font-size: var(--sen-tipo-apoio-tam);
+  cursor: pointer;
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-media);
+  border-radius: var(--sen-raio-controle);
+}
+
+.dn-marca--grande {
+  min-height: 44px;
+  padding: 0 var(--sen-esp-5);
+  font-size: var(--sen-tipo-corpo-tam);
+  font-weight: var(--sen-peso-semibold);
+}
+
+.dn-marca--ok:has(input:checked) {
+  color: var(--sen-cor-ok-texto);
+  background: var(--sen-cor-ok-tenue);
+  border-color: var(--sen-cor-ok-borda);
+}
+
+.dn-marca--nao_ok:has(input:checked) {
+  color: var(--sen-cor-alerta-texto);
+  background: var(--sen-cor-alerta-tenue);
+  border-color: var(--sen-cor-alerta-borda);
+}
+
+.sen-campo textarea {
+  padding: var(--sen-esp-3);
+  font: inherit;
+  color: var(--sen-cor-texto-forte);
+  background: var(--sen-cor-fundo-superficie);
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-media);
+  border-radius: var(--sen-raio-campo);
+  resize: vertical;
+}
+
+/* Collapsed policy cards sit in one full-width strip. A tall column beside a short
+ * one always leaves a hole, so they never go back to being a column. */
+/* Pilha, nao grade. Com `auto-fit` um bloco fechado virava item de uma coluna
+ * estreita e um aberto ocupava a linha inteira, entao abrir um deles mudava a
+ * quantidade de colunas da grade toda e a pagina saltava. */
+.sen-tiras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sen-esp-4);
+  min-width: 0;
+}
+
+/* ------------------------------------------------ blocos recolhíveis */
+
+.sen-recolhivel {
+  min-width: 0;
+  padding: clamp(12px, 1.2vw, 20px) clamp(16px, 1.5vw, 24px);
+  background: var(--sen-cor-fundo-superficie);
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+  border-radius: var(--sen-raio-cartao);
+  box-shadow: var(--sen-sombra-1);
+}
+
+.sen-recolhivel > summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sen-esp-2) var(--sen-esp-4);
+  align-items: baseline;
+  justify-content: space-between;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.sen-recolhivel-titulo {
+  font-size: var(--sen-tipo-titulo-3-tam);
+  font-weight: var(--sen-peso-semibold);
+  color: var(--sen-cor-texto-forte);
+}
+
+.sen-recolhivel[open] > summary {
+  margin-bottom: var(--sen-esp-5);
+  border-bottom: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+}
+
+.sen-recolhivel > * + * {
+  margin-top: var(--sen-esp-4);
+}
+
+/* ------------------------------------------------- barra de progresso */
+
+.dn-barra {
+  position: relative;
+  height: 10px;
+  overflow: hidden;
+  background: var(--sen-cor-fundo-afundado);
+  border-radius: var(--sen-raio-pilula);
+}
+
+.dn-barra-preenchida {
+  height: 100%;
+  background: var(--sen-cor-marca);
+  border-radius: var(--sen-raio-pilula);
+  transition: width var(--sen-mov-padrao) var(--sen-mov-curva);
+}
+
+/* ------------------------------------------------------- o selo da semana */
+
+.dn-selo-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sen-esp-5);
+  align-items: center;
+  min-width: 0;
+}
+
+/* A stamp, not a party: it lands once and stays. */
+.dn-selo {
+  display: grid;
+  gap: var(--sen-esp-2);
+  flex: 1 1 260px;
+  min-width: 0;
+  padding: var(--sen-esp-6);
+  background: var(--sen-cor-fundo-superficie);
+  border: var(--sen-traco-medio) solid var(--sen-cor-ok-marca);
+  border-radius: var(--sen-forma-marca-m);
+  box-shadow: var(--sen-sombra-2);
+  animation: dn-carimbo 240ms var(--sen-mov-curva) both;
+}
+
+@keyframes dn-carimbo {
+  from {
+    opacity: 0;
+    transform: scale(1.06) rotate(-1.5deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dn-selo {
+    animation: none;
+  }
+}
+
+.dn-selo-titulo {
+  margin: 0;
+  font-size: var(--sen-tipo-titulo-2-tam);
+  font-weight: var(--sen-peso-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sen-cor-ok-texto);
+}
+
+.dn-selo-numeros {
+  margin: 0;
+  font-size: var(--sen-tipo-numero-m-tam);
+  color: var(--sen-cor-texto-forte);
+}
+
+.dn-selo-semente {
+  margin: 0 0 var(--sen-esp-3);
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+  overflow-wrap: anywhere;
+}
+
+.dn-selo .sen-botao {
+  justify-self: start;
+}
+
+/* The progress bar becomes the week's uncertainty band: same bar, new meaning. */
+.dn-barra--banda .dn-barra-preenchida {
+  background: var(--sen-viz-banda-borda);
+}
+
+/* ------------------------------------------------- matriz e confusões */
+
+.dn-matriz-area {
+  display: grid;
+  gap: clamp(16px, 2vw, 32px);
+  grid-template-columns: minmax(0, 1fr) minmax(min(260px, 100%), 0.6fr);
+  align-items: start;
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .dn-matriz-area {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dn-confusoes {
+  display: grid;
+  gap: var(--sen-esp-3);
+  align-content: start;
+  min-width: 0;
+}
+
+.dn-confusoes-lista {
+  display: grid;
+  gap: var(--sen-esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada linha e uma barra: a confusao maior ocupa a largura inteira e as outras se
+   medem contra ela. Com um tracinho igual em todas, oito linhas de tamanhos bem
+   diferentes tinham o mesmo peso na tela. */
+.dn-confusoes-lista li {
+  position: relative;
+  display: flex;
+  gap: var(--sen-esp-3);
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 42px;
+  padding: var(--sen-esp-2) var(--sen-esp-4);
+  overflow: hidden;
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-forte);
+  background: var(--sen-cor-fundo-afundado);
+  border-radius: var(--sen-raio-barra);
+}
+
+.dn-confusoes-lista li::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--parte, 0%);
+  background: var(--sen-cor-atencao-marca);
+  opacity: 0.28;
+}
+
+/* O texto sobe acima do preenchimento, senao a barra passa por cima dele. */
+.dn-confusoes-lista li > * {
+  position: relative;
+  min-width: 0;
+}
+
+.dn-confusao-texto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dn-confusao-seta,
+.dn-confusao-era {
+  color: var(--sen-cor-texto-suave);
+}
+
+.dn-confusoes-lista strong {
+  flex: 0 0 auto;
+  font-size: var(--sen-tipo-numero-m-tam);
+  font-weight: var(--sen-peso-regular);
+  color: var(--sen-cor-atencao-texto);
+  text-align: right;
+}
+
+/* Onde ela mora numa tela larga.
+ *
+ * O palco deixou de ser `fixed` e passou a ser filho de fluxo da barra lateral, que
+ * e onde ela devia estar. As sobras da versao flutuante ficaram para tras e uma
+ * delas quebrava tudo: `width: 18%` num elemento que nao e mais posicionado resolve
+ * contra a lateral, nao contra a janela, e espremia o palco em cerca de 50px — o
+ * balao entrava nessa largura e o texto saia cortado.
+ *
+ * O que sobra aqui e so o que ainda faz sentido no fluxo: ela centrada na coluna, e
+ * o balao podendo transbordar para a direita enquanto fala, porque e passageiro e
+ * nao recebe clique. */
+@media (min-width: 900px) {
+  .dn-palco {
+    align-items: center;
+  }
+
+  .dn-palco .dn-balao {
+    width: max-content;
+    max-width: 280px;
+  }
+}
+
+/* A compact strip of figures above the object that owns the screen. It is a header,
+ * not three cards: no surface, no shadow, no competing weight. */
+.dn-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(20px, 3vw, 48px);
+  align-items: flex-start;
+  min-width: 0;
+  padding-bottom: var(--sen-esp-5);
+  border-bottom: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+}
+
+.dn-resumo > * {
+  min-width: 0;
+}
+
+/* As iniciais de quem entra. A Dona Norma e o produto falando, nao a pessoa que
+   audita: cada revisor precisa de um rosto proprio na hora de escolher quem entra. */
+.dn-iniciais {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: var(--sen-tipo-titulo-3-tam);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--sen-cor-texto-forte);
+  background: var(--sen-cor-fundo-afundado);
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-media);
+  border-radius: var(--sen-forma-marca-p);
+}
+
+.dn-iniciais[data-papel="gestor"] {
+  color: var(--sen-cor-marca);
+  border-color: var(--sen-cor-marca);
+}
+
+.dn-iniciais[data-papel="auditor"] {
+  color: var(--sen-cor-texto-medio);
+  border-style: dashed;
+}
+
+/* As notas de leitura de um grafico: uma afirmacao por linha, com marcador proprio.
+   Em texto corrido, duas ideias diferentes ficavam emendadas na mesma frase. */
+.sen-notas {
+  display: grid;
+  gap: var(--sen-esp-3);
+  /* As notas vêm depois de um gráfico ou de uma tabela, e coladas nele se leem
+   * como parte do desenho em vez de leitura sobre ele. */
+  margin: var(--sen-esp-5) 0 0;
+  padding: 0;
+  font-size: var(--sen-tipo-apoio-tam);
+  line-height: var(--sen-tipo-apoio-alt);
+  color: var(--sen-cor-texto-suave);
+  list-style: none;
+}
+
+.sen-notas li {
+  display: grid;
+  grid-template-columns: 1em 1fr;
+  gap: var(--sen-esp-2);
+  align-items: start;
+}
+
+.sen-notas li::before {
+  content: "✦";
+  color: var(--sen-cor-marca);
+  line-height: inherit;
+}
+
+/* A linha inteira e o botao: o alvo de clique e a barra que se ve, e nao um pedaco
+   dela. Passar o mouse ou chegar pelo teclado aponta a celula na matriz. */
+.dn-confusao-botao {
+  position: relative;
+  display: flex;
+  gap: var(--sen-esp-3);
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.dn-confusao-botao:hover .dn-confusao-texto,
+.dn-confusao-botao[aria-pressed="true"] .dn-confusao-texto {
+  color: var(--sen-cor-texto-forte);
+}
+
+.dn-confusao-botao:focus-visible {
+  border-radius: var(--sen-raio-barra);
+  outline: 2px solid var(--sen-foco-cor);
+  outline-offset: 3px;
+}
+
+.dn-confusoes-lista li:has(.dn-confusao-botao:hover),
+.dn-confusoes-lista li:has(.dn-confusao-botao[aria-pressed="true"]) {
+  outline: var(--sen-traco-fino) solid var(--sen-cor-atencao-borda);
+  outline-offset: -1px;
+}
+
+/* As tres taxas condicionais, cada uma medida contra o proprio teto. */
+.dn-reguas {
+  display: grid;
+  gap: clamp(20px, 2.5vw, 36px);
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  margin-top: var(--sen-esp-5);
+}
+
+.dn-regua {
+  display: grid;
+  gap: var(--sen-esp-1);
+  align-content: start;
+  min-width: 0;
+}
+
+.dn-regua-topo {
+  display: flex;
+  gap: var(--sen-esp-3);
+  align-items: center;
+  min-height: 24px;
+}
+
+.dn-regua-valor {
+  margin: 0;
+  font-size: var(--sen-tipo-numero-g-tam);
+  line-height: 1.1;
+  font-weight: var(--sen-peso-regular);
+}
+
+.dn-regua-base {
+  margin: 0;
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+}
+
+.dn-regua-sem-teto {
+  color: var(--sen-cor-texto-medio);
+}
+
+/* O numero da populacao com o tamanho da amostra embaixo: sao escalas diferentes e
+   precisam aparecer juntas, senao o 10 da matriz vira um 3 na lista. */
+.dn-confusao-numeros {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: end;
+  line-height: 1.1;
+}
+
+.dn-confusao-n {
+  white-space: nowrap;
+  font-size: var(--sen-tipo-micro-tam, 0.6875rem);
+  color: var(--sen-cor-texto-suave);
+}
+
+/* O rodape da fila. O documento e o primeiro item da tela; isto fecha embaixo com
+   onde a pessoa esta, e a Norma entra pequena, ao lado dos numeros. */
+.dn-rodape-fila {
+  display: flex;
+  gap: clamp(12px, 1.6vw, 24px);
+  align-items: center;
+  margin-top: clamp(20px, 2.4vw, 32px);
+  padding-top: clamp(16px, 2vw, 24px);
+  border-top: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+}
+
+.dn-fila-numeros {
+  display: grid;
+  gap: var(--sen-esp-3) clamp(16px, 2.4vw, 40px);
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  margin: var(--sen-esp-4) 0 0;
+}
+
+.dn-fila-numeros dt {
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+}
+
+.dn-fila-numeros dd {
+  margin: 0;
+  font-size: var(--sen-tipo-numero-m-tam);
+  color: var(--sen-cor-texto-forte);
+}
+
+.dn-progresso-medida {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.dn-corpo {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: center;
+  gap: var(--sen-esp-1);
+  margin: 0;
+}
+
+.dn-corpo-img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 560px) {
+  .dn-progresso-area {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dn-corpo {
+    justify-self: center;
+  }
+}
+
+/* O veredito da semana: uma frase que responde "posso ler esta semana, e tem algo
+   errado nela?", com os tres numeros que sustentam a frase ao lado dela. */
+.dn-veredito {
+  display: grid;
+  gap: clamp(16px, 2vw, 28px);
+  /* Tres colunas explicitas, uma por grupo. Com auto-fit as faixas eram divididas
+     pela contagem de filhos e nao pelo que cada grupo precisa, e era isso que
+     espremia a cadeia ate ela quebrar de linha numa tela larga. */
+  /* A segunda coluna guarda uma placa por tipo em alerta, entao ela cresce com
+     a quantidade em vez de ter largura fixa de uma placa so. */
+  grid-template-columns: minmax(240px, 1fr) minmax(200px, 2fr);
+  align-items: start;
+  padding: clamp(16px, 1.8vw, 24px) clamp(18px, 2vw, 28px);
+  background: var(--sen-cor-fundo-superficie);
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+  border-left: 3px solid var(--sen-cor-ok-marca);
+  border-radius: var(--sen-forma-marca-m);
+}
+
+.dn-veredito[data-estado="atencao"] {
+  border-left-color: var(--sen-cor-atencao-marca);
+}
+
+.dn-veredito[data-estado="alerta"] {
+  border-left-color: var(--sen-cor-alerta-marca);
+}
+
+.dn-veredito-frase {
+  display: grid;
+  gap: var(--sen-esp-4);
+  min-width: 0;
+}
+
+.dn-veredito-frase strong {
+  font-size: var(--sen-tipo-titulo-2-tam);
+  line-height: var(--sen-tipo-titulo-2-alt);
+  font-weight: var(--sen-peso-medio, 500);
+  color: var(--sen-cor-texto-forte);
+  text-wrap: balance;
+}
+
+.dn-veredito-numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sen-esp-6);
+  align-content: center;
+  min-width: 0;
+}
+
+.dn-veredito-numeros > .sen-placa {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+
+.dn-veredito-item {
+  display: grid;
+  gap: var(--sen-esp-1);
+  align-content: start;
+  min-width: 0;
+}
+
+.dn-veredito-valor {
+  font-size: var(--sen-tipo-numero-m-tam);
+  line-height: 1.2;
+  color: var(--sen-cor-texto-forte);
+}
+
+/* A barra fina do veredito, com a marca da meta por cima. */
+.dn-barra--fina {
+  position: relative;
+  height: 6px;
+  margin: var(--sen-esp-2) 0 0;
+}
+
+.dn-barra-preenchida[data-estado="atencao"] {
+  background: var(--sen-cor-atencao-marca);
+}
+
+.dn-barra-preenchida[data-estado="alerta"] {
+  background: var(--sen-cor-alerta-marca);
+}
+
+.dn-barra-meta {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--sen-cor-texto-suave);
+}
+
+@media (max-width: 899px) {
+  .dn-veredito {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Censo: composição por tipo. Barras exatas, sem intervalo, porque cobrem
+ * todos os documentos. A marca de escopo ao lado do título é o que impede o
+ * leitor de confundir estes números com os da amostra.
+ * ------------------------------------------------------------------------- */
+.dn-composicao {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sen-esp-2);
+}
+
+.dn-composicao-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sen-esp-3);
+  margin: 0 0 var(--sen-esp-1);
+  padding: 0;
+  list-style: none;
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+}
+
+.dn-composicao-legenda li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dn-composicao-amostra {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.dn-composicao-linha {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 3.5rem 3rem 4.5rem;
+  align-items: center;
+  gap: var(--sen-esp-2);
+}
+
+.dn-composicao-tipo {
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-forte);
+}
+
+.dn-composicao-barra {
+  display: flex;
+  overflow: hidden;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--sen-viz-grade);
+}
+
+.dn-composicao-faixa {
+  height: 100%;
+}
+
+.dn-composicao-mesa {
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-viz-serie-1);
+  text-align: right;
+}
+
+.dn-composicao-n,
+.dn-composicao-delta {
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+  text-align: right;
+}
+
+/* Mais mesa é pior, independente do sinal do número. */
+.dn-composicao-delta[data-sentido="subiu"] {
+  color: var(--sen-cor-atencao-texto);
+}
+
+.dn-composicao-delta[data-sentido="desceu"] {
+  color: var(--sen-cor-ok-texto);
+}
+
+/* A marca de escopo: censo é exato, amostra carrega incerteza. */
+.dn-escopo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--sen-viz-grade);
+  border-radius: 999px;
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+  white-space: nowrap;
+}
+
+/* A banda do intervalo sobre a barra. O ponto sozinho se lê como exato, e na maior
+ * parte desta tela ele não é. */
+.dn-barra-faixa {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--sen-viz-banda);
+  border-left: 1px solid var(--sen-viz-banda-borda);
+  border-right: 1px solid var(--sen-viz-banda-borda);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * O que ela já decidiu. Fechado por padrão: é consulta, não é o trabalho, e
+ * aberto empurraria o documento para baixo da dobra.
+ * ------------------------------------------------------------------------- */
+.dn-feitas {
+  border: 1px solid var(--sen-cor-borda-sutil);
+  border-radius: var(--sen-raio-cartao);
+  padding: var(--sen-esp-3) var(--sen-esp-4);
+}
+
+.dn-feitas > summary {
+  cursor: pointer;
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-medio);
+}
+
+.dn-feitas-lista {
+  margin: var(--sen-esp-3) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 18rem;
+  overflow-y: auto;
+}
+
+.dn-feitas-item {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr 7rem 6rem;
+  align-items: center;
+  gap: var(--sen-esp-2);
+  width: 100%;
+  padding: 6px var(--sen-esp-2);
+  border: 0;
+  border-radius: var(--sen-raio-pilula);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dn-feitas-item:hover,
+.dn-feitas-item:focus-visible {
+  background: var(--sen-cor-fundo-afundado);
+}
+
+.dn-feitas-posicao,
+.dn-feitas-quando {
+  color: var(--sen-cor-texto-suave);
+  font-size: var(--sen-tipo-apoio-tam);
+}
+
+.dn-feitas-resposta {
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-viz-serie-1);
+}
+
+.dn-revisitada {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sen-esp-4);
+}
+
+
+/* ---------------------------------------------------------------------------
+ * Varredura de transbordo nos blocos novos.
+ *
+ * As três grades abaixo têm colunas fixas, que somadas estouram um cartão
+ * estreito e empurram o conteúdo para fora da borda. Em tela estreita elas
+ * perdem as colunas de apoio e ficam com o que a linha precisa para ser lida.
+ * ------------------------------------------------------------------------- */
+.dn-composicao-tipo,
+.dn-feitas-doc {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .dn-composicao-linha {
+    grid-template-columns: 1fr 3.5rem 3rem;
+    grid-template-areas:
+      "tipo mesa n"
+      "barra barra barra";
+    row-gap: 4px;
+  }
+
+  .dn-composicao-tipo {
+    grid-area: tipo;
+  }
+
+  .dn-composicao-barra {
+    grid-area: barra;
+  }
+
+  /* A variação é a primeira a sair: ela é leitura de apoio, e o tipo, a fatia
+     da mesa e o total é que respondem a pergunta da tela. */
+  .dn-composicao-delta {
+    display: none;
+  }
+
+  .dn-feitas-item {
+    grid-template-columns: 2.5rem 1fr;
+    row-gap: 2px;
+  }
+
+  .dn-feitas-quando {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Respiro no cartão de censo.
+ *
+ * O número, a legenda, as barras e as notas de leitura estavam encostados uns
+ * nos outros, e um bloco sem folga se lê como uma coisa só. Cada um deles é
+ * uma leitura própria, então ganha espaço para ser lido sozinho.
+ * ------------------------------------------------------------------------- */
+.dn-censo {
+  display: grid;
+  gap: var(--sen-esp-7);
+}
+
+.dn-censo .dn-composicao {
+  gap: var(--sen-esp-4);
+}
+
+.dn-censo .dn-composicao-legenda {
+  margin: 0 0 var(--sen-esp-4);
+  gap: var(--sen-esp-5);
+}
+
+.dn-censo .dn-composicao-linha {
+  padding-block: var(--sen-esp-1);
+}
+
+
+/* ---------------------------------------------------------------------------
+ * O caminho da amostra.
+ *
+ * Três contagens que só se explicam em sequência: quantos documentos a semana
+ * tem, quantos foram sorteados e quantos já foram revisados. Soltas em placas
+ * separadas, o mesmo 95 aparecia duas vezes querendo dizer coisas diferentes.
+ * ------------------------------------------------------------------------- */
+.dn-caminho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sen-esp-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dn-caminho-passo {
+  display: flex;
+  /* A seta se alinha pelo meio do bloco que ela liga, e nao pelo topo: encostada
+     em cima ela apontava para o rotulo pequeno em vez de para o numero. */
+  align-items: center;
+  gap: var(--sen-esp-5);
+  min-width: 0;
+}
+
+.dn-caminho-seta {
+  color: var(--sen-viz-serie-1);
+  font-size: 26px;
+  line-height: 1;
+  /* O brilho dá relevo à seta sem precisar de peso, que num glifo deste tamanho
+     engrossaria o traço e competiria com os números ao lado. */
+  text-shadow: 0 0 12px color-mix(in srgb, var(--sen-viz-serie-1) 55%, transparent);
+}
+
+.dn-caminho-bloco {
+  display: grid;
+  gap: var(--sen-esp-1);
+  min-width: 0;
+}
+
+.dn-caminho-n {
+  font-size: var(--sen-tipo-titulo-2-tam);
+  font-weight: var(--sen-peso-extralight);
+  line-height: 1.1;
+  color: var(--sen-cor-texto-forte);
+}
+
+.dn-caminho-rotulo {
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-medio);
+}
+
+.dn-caminho-nota {
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+}
+
+@media (max-width: 560px) {
+  .dn-caminho {
+    gap: var(--sen-esp-3);
+  }
+
+  /* Em tela estreita a sequência vira coluna, e a seta perde o sentido deitada. */
+  .dn-caminho-seta {
+    display: none;
+  }
+}
+
+/* O "estimados" ao lado do número: quem lê a lista precisa saber, ali mesmo,
+ * que aquilo é projeção e não contagem. A nota no rodapé chegava tarde. */
+.dn-confusao-unidade {
+  font-size: var(--sen-tipo-apoio-tam);
+  font-weight: 400;
+  color: var(--sen-cor-texto-suave);
+}
+
+/* ---------------------------------------------------------------------------
+ * O veredito como uma faixa só, e não três pedaços soltos.
+ *
+ * Cada grupo ganha um fio à esquerda para se separar do anterior sem precisar
+ * de espaço extra, e todos começam na mesma linha de topo.
+ * ------------------------------------------------------------------------- */
+.dn-veredito > .dn-caminho,
+.dn-veredito > .dn-veredito-numeros {
+  border-left: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+  padding-left: var(--sen-esp-5);
+  /* O fio acompanha a altura da faixa, e nao so a do proprio grupo. */
+  align-self: stretch;
+}
+
+/* A cadeia se centra na altura do cartao. A frase a esquerda e mais alta, entao
+ * alinhada pelo topo a cadeia ficava acima do meio e parecia solta. */
+.dn-veredito > .dn-caminho {
+  display: flex;
+  align-items: center;
+}
+
+/* O rótulo de escopo é rótulo, não campo: ele tem a largura do que diz. */
+.dn-veredito-frase .dn-escopo {
+  justify-self: start;
+}
+
+/* A cadeia não quebra linha: a seta só faz sentido ligando dois blocos que
+ * estão lado a lado, e numa quebra ela aparecia sozinha abrindo a linha. */
+.dn-caminho {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
+/* Dentro do veredito a coluna já tem largura garantida, então aqui a cadeia não
+ * precisa ser caixa de rolagem. Precisando, ela virava contexto próprio e o
+ * centramento vertical deixava de valer, que é o que a deixava colada no topo. */
+.dn-veredito > .dn-caminho {
+  overflow-x: visible;
+  align-items: center;
+  /* Com a altura fechada, o `align-items` tem contra o que centrar. Sem ela a
+     lista media só o próprio conteúdo e ficava encostada no topo da faixa. */
+  height: 100%;
+}
+
+@media (max-width: 560px) {
+  .dn-veredito {
+    grid-template-columns: 1fr;
+  }
+
+  /* Empilhado, o fio da esquerda vira fio de cima. */
+  .dn-veredito > .dn-caminho,
+  .dn-veredito > .dn-veredito-numeros {
+    border-left: 0;
+    border-top: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+    padding-left: 0;
+    padding-top: var(--sen-esp-5);
+  }
+
+  .dn-caminho {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+
+/* ---------------------------------------------------------------------------
+ * As faixas de seção.
+ *
+ * A tela tem três granularidades e elas não podem se misturar: o que a IA fez
+ * é contagem exata, o que a revisão conferiu é trabalho humano, e a qualidade
+ * da IA é estimativa com intervalo. Cada faixa carrega o selo da sua, com uma
+ * cor própria que se repete na borda dos cartões que vêm embaixo dela.
+ * ------------------------------------------------------------------------- */
+.dn-faixa {
+  display: flex;
+  align-items: center;
+  gap: var(--sen-esp-5);
+  flex-wrap: wrap;
+  margin-top: var(--sen-esp-6);
+  padding-bottom: var(--sen-esp-4);
+  border-bottom: 2px solid var(--dn-faixa-cor);
+}
+
+.dn-faixa[data-de="ia"] {
+  --dn-faixa-cor: var(--sen-viz-serie-2);
+}
+
+.dn-faixa[data-de="auditoria"] {
+  --dn-faixa-cor: var(--sen-viz-serie-1);
+}
+
+.dn-faixa[data-de="comparacao"] {
+  --dn-faixa-cor: var(--sen-viz-serie-3);
+}
+
+.dn-faixa-selo {
+  padding: 4px 12px;
+  border-radius: var(--sen-raio-pilula);
+  background: color-mix(in srgb, var(--dn-faixa-cor) 18%, transparent);
+  color: var(--dn-faixa-cor);
+  font-size: var(--sen-tipo-etiqueta-tam);
+  font-weight: 600;
+  letter-spacing: var(--sen-tipo-etiqueta-espaco);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dn-faixa-titulo {
+  min-width: 0;
+  font-size: var(--sen-tipo-titulo-3-tam);
+  color: var(--sen-cor-texto-forte);
+}
+
+/* ---------------------------------------------------------------------------
+ * A fatia de cada revisor.
+ *
+ * O total da semana responde "a auditoria acabou", que é outra pergunta de
+ * "alguém está travado". As duas se parecem no número e só a segunda pede
+ * alguma providência ainda nesta semana.
+ * ------------------------------------------------------------------------- */
+.dn-revisores {
+  display: grid;
+  gap: var(--sen-esp-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dn-revisor {
+  display: grid;
+  grid-template-columns: 10rem 5.5rem 1fr 3.5rem;
+  grid-template-areas:
+    "nome conta barra pct"
+    "nome conta falta falta";
+  align-items: center;
+  gap: var(--sen-esp-2) var(--sen-esp-4);
+}
+
+.dn-revisor-nome {
+  grid-area: nome;
+  min-width: 0;
+  color: var(--sen-cor-texto-forte);
+  overflow-wrap: anywhere;
+}
+
+.dn-revisor-conta {
+  grid-area: conta;
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-medio);
+}
+
+.dn-revisor .dn-barra {
+  grid-area: barra;
+}
+
+.dn-revisor-pct {
+  grid-area: pct;
+  text-align: right;
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-medio);
+}
+
+.dn-revisor-falta {
+  grid-area: falta;
+}
+
+.dn-revisor[data-pronto="sim"] .dn-barra-preenchida {
+  background: var(--sen-cor-ok-marca);
+}
+
+@media (max-width: 560px) {
+  .dn-revisor {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "nome conta"
+      "barra barra"
+      "falta pct";
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * A composição semana a semana.
+ *
+ * Uma barra por semana, com a largura seguindo o volume: duas semanas de
+ * tamanhos diferentes desenhadas em 100% apareceriam do mesmo tamanho.
+ * ------------------------------------------------------------------------- */
+.dn-serie-censo {
+  display: grid;
+  gap: var(--sen-esp-5);
+}
+
+/* A legenda é uma leitura própria e não pode encostar na primeira barra. */
+.dn-serie-censo .dn-composicao-legenda {
+  margin: 0 0 var(--sen-esp-3);
+}
+
+.dn-serie-censo-linha {
+  padding-block: var(--sen-esp-1);
+}
+
+.dn-serie-censo-linha {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) 4rem 3rem 4.5rem;
+  align-items: center;
+  gap: var(--sen-esp-4);
+}
+
+.dn-serie-censo-semana {
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-forte);
+}
+
+.dn-serie-censo-sozinha {
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-viz-serie-2);
+  text-align: right;
+}
+
+.dn-serie-censo-total,
+.dn-serie-censo-delta {
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+  text-align: right;
+}
+
+.dn-serie-censo-delta[data-sentido="subiu"] {
+  color: var(--sen-cor-atencao-texto);
+}
+
+.dn-serie-censo-delta[data-sentido="desceu"] {
+  color: var(--sen-cor-ok-texto);
+}
+
+@media (max-width: 560px) {
+  .dn-serie-censo-linha {
+    grid-template-columns: 1fr 4rem 3rem;
+    grid-template-areas:
+      "semana sozinha total"
+      "barra barra barra";
+    row-gap: var(--sen-esp-2);
+  }
+
+  .dn-serie-censo-semana {
+    grid-area: semana;
+  }
+
+  .dn-serie-censo-linha .dn-composicao-barra {
+    grid-area: barra;
+  }
+
+  .dn-serie-censo-delta {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Semana já sorteada.
+ *
+ * Não é erro: é o produto funcionando. Uma tela de vazio dizia "nenhum documento
+ * sorteado" logo acima de uma fila cheia, que diz o contrário do que acontece.
+ * ------------------------------------------------------------------------- */
+.dn-ja-sorteada {
+  display: grid;
+  gap: var(--sen-esp-4);
+  margin-bottom: var(--sen-esp-5);
+  padding: var(--sen-esp-4) var(--sen-esp-5);
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+  border-left: 3px solid var(--sen-viz-serie-1);
+  border-radius: var(--sen-raio-controle);
+  background: var(--sen-cor-fundo-afundado);
+}
+
+.dn-ja-sorteada p {
+  margin: 0;
+  font-size: var(--sen-tipo-apoio-tam);
+}
+
+.dn-ja-sorteada-ensaio {
+  display: flex;
+  align-items: center;
+  gap: var(--sen-esp-4);
+  flex-wrap: wrap;
+}
+
+/* Como as respostas da pessoa se espalham pelos tipos. Conta o que ela respondeu,
+ * nunca o que está na fila: o pendente carrega o tipo previsto pela IA, e mostrar
+ * isso contaria para o revisor o que a IA espera antes de ele abrir o documento. */
+.dn-meus-tipos {
+  display: grid;
+  gap: var(--sen-esp-4);
+}
+
+.dn-meus-tipos-linha {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) 3rem 4rem;
+  align-items: center;
+  gap: var(--sen-esp-4);
+}
+
+.dn-meus-tipos-nome {
+  min-width: 0;
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-forte);
+  overflow-wrap: anywhere;
+}
+
+.dn-meus-tipos-n,
+.dn-meus-tipos-pct {
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+  text-align: right;
+}
+
+@media (max-width: 560px) {
+  .dn-meus-tipos-linha {
+    grid-template-columns: 1fr 3rem 4rem;
+    grid-template-areas:
+      "nome n pct"
+      "barra barra barra";
+    row-gap: var(--sen-esp-2);
+  }
+
+  .dn-meus-tipos-nome {
+    grid-area: nome;
+  }
+
+  .dn-meus-tipos-linha .dn-barra {
+    grid-area: barra;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Onde a revisão reprova.
+ *
+ * A taxa de aceite diz quanto foi recusado; isto diz por quê, que é o que alguém
+ * consegue consertar. Cada barra carrega a banda do intervalo porque várias
+ * repousam sobre meia dúzia de revisões.
+ * ------------------------------------------------------------------------- */
+.dn-reprova {
+  display: grid;
+  gap: var(--sen-esp-4);
+}
+
+.dn-reprova-linha {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) 9rem 3.5rem 5rem;
+  align-items: center;
+  gap: var(--sen-esp-4);
+}
+
+.dn-reprova-tipo {
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+}
+
+.dn-reprova-criterio {
+  min-width: 0;
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-forte);
+  overflow-wrap: anywhere;
+}
+
+.dn-reprova-taxa {
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-alerta-texto);
+  text-align: right;
+}
+
+.dn-reprova-n {
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-suave);
+  text-align: right;
+}
+
+@media (max-width: 560px) {
+  .dn-reprova-linha {
+    grid-template-columns: 1fr 3.5rem 5rem;
+    grid-template-areas:
+      "criterio taxa n"
+      "tipo tipo tipo"
+      "barra barra barra";
+    row-gap: var(--sen-esp-2);
+  }
+
+  .dn-reprova-tipo {
+    grid-area: tipo;
+  }
+
+  .dn-reprova-criterio {
+    grid-area: criterio;
+  }
+
+  .dn-reprova-linha .dn-barra {
+    grid-area: barra;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * A lupa do documento.
+ *
+ * Na miniatura do cartão não dá para decidir se uma assinatura está ali, que é
+ * metade do que a revisão pergunta. O zoom é por passos, e não livre, para a
+ * pessoa sempre saber em que escala está olhando.
+ * ------------------------------------------------------------------------- */
+.dn-visor-abrir {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+/* Sem forçar a largura: com `width: 100%` ao lado do teto de altura do poço, a
+ * página era esticada na horizontal e achatada na vertical ao mesmo tempo. */
+.dn-visor-abrir img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.dn-visor-dica {
+  display: block;
+  margin-top: var(--sen-esp-2);
+  text-align: center;
+}
+
+.dn-lupa {
+  position: fixed;
+  inset: 0;
+  /* Acima do cabeçalho e da Dona Norma: a lupa cobre a tela inteira, e um
+     controle dela escondido atrás do cabeçalho deixa a pessoa sem como fechar. */
+  z-index: var(--sen-z-dialogo);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--sen-esp-3);
+  padding: var(--sen-esp-5);
+  /* Opaco, e não translúcido: com o painel aparecendo por trás, a pessoa lia as
+     duas camadas ao mesmo tempo e nenhuma das duas direito. */
+  background: var(--sen-cor-fundo-base);
+}
+
+.dn-lupa-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sen-esp-5);
+  padding: var(--sen-esp-3) var(--sen-esp-4);
+  background: var(--sen-cor-fundo-superficie);
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-sutil);
+  border-radius: var(--sen-raio-controle);
+}
+
+.dn-lupa-paginas,
+.dn-lupa-zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--sen-esp-3);
+  font-size: var(--sen-tipo-apoio-tam);
+  color: var(--sen-cor-texto-medio);
+}
+
+/* A navegação de página encosta no zoom, à esquerda dele, e os dois ficam juntos
+ * na direita da barra: são os dois controles de olhar o documento. */
+.dn-lupa-paginas {
+  margin-left: auto;
+}
+
+/* Rola nos dois eixos: ampliada, a página deixa de caber de propósito. */
+.dn-lupa-palco {
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: var(--sen-cor-fundo-afundado);
+  border-radius: var(--sen-raio-cartao);
+}
+
+.dn-lupa-img {
+  height: auto;
+  max-width: none;
+}
+
+.dn-lupa-dica {
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------------------
+ * Os passos da revisão.
+ *
+ * Os três números ficavam no mesmo peso do conteúdo logo abaixo, então a pessoa
+ * lia tudo como uma lista contínua em vez de três perguntas em sequência. O
+ * número ganha um selo e o título ganha folga antes do que ele abre.
+ * ------------------------------------------------------------------------- */
+.dn-passo {
+  display: flex;
+  align-items: center;
+  gap: var(--sen-esp-3);
+  margin-bottom: var(--sen-esp-5);
+  padding: 0;
+  font-size: var(--sen-tipo-titulo-3-tam);
+  font-weight: 600;
+  color: var(--sen-cor-texto-forte);
+}
+
+.dn-passo-n {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--sen-viz-serie-1);
+  color: var(--sen-cor-fundo-base);
+  font-size: var(--sen-tipo-apoio-tam);
+  font-weight: 600;
+  flex: none;
+}
+
+/* O conjunto de cada passo respira do seguinte, senão os três viram um bloco só. */
+.sen-escolhas,
+.dn-criterios,
+.dn-veredito-doc {
+  margin-bottom: var(--sen-esp-7);
+}
+
+/* Dentro dos critérios, cada linha também precisa do seu ar. */
+.dn-criterio {
+  padding-block: var(--sen-esp-2);
+}
+
+/* ---------------------------------------------------------------------------
+ * O calendário de semanas.
+ *
+ * Semana 49 não quer dizer nada para ninguém, e uma lista de números pede que a
+ * pessoa traduza antes de escolher. Aqui ela aponta a data de que lembra e o
+ * painel resolve qual semana é aquela.
+ * ------------------------------------------------------------------------- */
+.dn-campo-semana {
+  position: relative;
+}
+
+.dn-semana-controles {
+  display: flex;
+  align-items: center;
+  gap: var(--sen-esp-3);
+}
+
+.dn-calendario {
+  position: absolute;
+  top: calc(100% + var(--sen-esp-3));
+  right: 0;
+  z-index: var(--sen-z-popover);
+  display: grid;
+  gap: var(--sen-esp-4);
+  width: 300px;
+  padding: var(--sen-esp-5);
+  background: var(--sen-cor-fundo-superficie);
+  border: var(--sen-traco-fino) solid var(--sen-cor-borda-media);
+  border-radius: var(--sen-raio-cartao);
+  box-shadow: var(--sen-sombra-2);
+}
+
+.dn-calendario-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sen-esp-3);
+}
+
+.dn-calendario-grade {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.dn-calendario-cabecalho {
+  padding-bottom: var(--sen-esp-2);
+  color: var(--sen-cor-texto-suave);
+  font-size: var(--sen-tipo-apoio-tam);
+  text-align: center;
+}
+
+.dn-calendario-dia {
+  padding: 6px 0;
+  border: 0;
+  border-radius: var(--sen-raio-campo);
+  background: transparent;
+  color: var(--sen-cor-texto-medio);
+  font: inherit;
+  font-size: var(--sen-tipo-apoio-tam);
+  cursor: pointer;
+}
+
+.dn-calendario-dia[data-fora="sim"] {
+  color: var(--sen-cor-texto-suave);
+  opacity: 0.45;
+}
+
+/* O ponto marca a semana que tem dado, sem gastar cor de estado nisso. */
+.dn-calendario-dia[data-tem-dado="sim"] {
+  color: var(--sen-cor-texto-forte);
+  font-weight: 600;
+}
+
+.dn-calendario-dia[data-tem-dado="sim"]::after {
+  content: "";
+  display: block;
+  width: 4px;
+  height: 4px;
+  margin: 2px auto 0;
+  border-radius: 50%;
+  background: var(--sen-viz-serie-1);
+}
+
+.dn-calendario-dia:hover,
+.dn-calendario-dia:focus-visible {
+  background: var(--sen-cor-fundo-afundado);
+}
+
+.dn-calendario-dia[data-escolhida="sim"] {
+  background: var(--sen-viz-serie-1);
+  color: var(--sen-cor-fundo-base);
+}
+
+.dn-calendario-dia[data-escolhida="sim"]::after {
+  background: var(--sen-cor-fundo-base);
+}
+
+.dn-calendario-nota {
+  margin: 0;
+}

@@ -1,0 +1,425 @@
+/* Dona Norma — design tokens.
+ * Derived from the Softplan Brandbook (Oct/2025): neutral grey base, violet used
+ * sparingly, vertical accent colours, Sora as the only typeface.
+ * Token names are in Portuguese on purpose: the codebase names domain things in
+ * Portuguese. Comments stay in English.
+ *
+ * Light theme is the default (:root). Dark theme comes from the OS preference and
+ * can be forced with [data-tema="escuro"]; [data-tema="claro"] always wins back.
+ * Consume ONLY the semantic tokens (--sen-cor-*, --sen-esp-*, ...). The raw brand
+ * hexes below are the source of truth and must not be used directly in components.
+ */
+
+:root {
+  /* ---------------------------------------------------------------------
+   * 1. Brand ramp — literal Brandbook values. Never referenced by a component.
+   * ------------------------------------------------------------------- */
+  --sen-marca-roxo: #5c5cff;        /* Pantone 2125 C */
+  --sen-marca-cinza-100: #181a27;   /* Pantone 532 C  */
+  --sen-marca-cinza-80: #2b2f47;    /* Pantone 5265 C */
+  --sen-marca-cinza-60: #9196ad;    /* Pantone 5295 C */
+  --sen-marca-cinza-40: #dcdeea;    /* Pantone 5305 C */
+  --sen-marca-cinza-20: #f1f2f7;    /* Pantone 5315 C */
+  --sen-marca-branco: #ffffff;
+
+  --sen-marca-laranja-40: #ff7c2f;  /* vertical Infraestrutura e Obras */
+  --sen-marca-laranja-80: #ce5a28;
+  --sen-marca-azul-40: #3399ff;     /* vertical Processos Digitais    */
+  --sen-marca-azul-80: #0059db;
+  --sen-marca-turquesa-40: #00bebe; /* vertical Justiça               */
+  --sen-marca-turquesa-80: #04818a;
+  --sen-marca-purpura-40: #af69e2;  /* vertical Inteligência Artificial */
+  --sen-marca-purpura-80: #9e1ace;
+
+  /* Tones mixed from two neutrals of the ramp above, for borders and muted text
+   * that the six-step ramp does not cover. No new hue is introduced. */
+  --sen-neutro-70: #63688a;
+  --sen-neutro-50: #b5bacb;
+  --sen-neutro-90: #3c4160;
+  --sen-neutro-95: #1f2233;
+  --sen-neutro-65: #a6abc2;
+  --sen-neutro-45: #c2c6d8;
+
+  /* Red is NOT in the Softplan palette. See DESIGN.md "Cores de estado".
+   * Declared here as an out-of-palette token so its use stays auditable. */
+  --sen-fora-paleta-vermelho-40: #e4484d;
+  --sen-fora-paleta-vermelho-80: #b82f36;
+  --sen-fora-paleta-vermelho-20: #ff6b70;
+
+  /* ---------------------------------------------------------------------
+   * 2. Surfaces, borders and text — LIGHT THEME
+   * ------------------------------------------------------------------- */
+  --sen-cor-fundo-base: #f1f2f7;       /* page */
+  --sen-cor-fundo-superficie: #ffffff; /* cards, tables, panels */
+  --sen-cor-fundo-elevado: #ffffff;    /* dialogs, popovers (shadow carries it) */
+  --sen-cor-fundo-afundado: #f1f2f7;   /* table zebra, document preview well */
+  --sen-cor-fundo-inverso: #181a27;    /* dark strip inside a light screen */
+
+  --sen-cor-borda-sutil: #dcdeea;      /* table rules, card outline */
+  --sen-cor-borda-media: #b5bacb;      /* inputs at rest */
+  --sen-cor-borda-forte: #63688a;      /* inputs on hover, dividers that carry meaning */
+
+  --sen-cor-texto-forte: #181a27;      /* 15.45:1 on base */
+  --sen-cor-texto-medio: #2b2f47;      /* 11.74:1 on base */
+  --sen-cor-texto-suave: #63688a;      /*  4.84:1 on base */
+  --sen-cor-texto-inverso: #ffffff;
+  --sen-cor-texto-desabilitado: #9196ad; /* non-text contrast only, never body copy */
+
+  /* Brand accent. Fill keeps the exact Pantone; text uses a darkened tone so
+   * small type clears 4.5:1 on white. */
+  --sen-cor-marca: #5c5cff;
+  --sen-cor-marca-texto: #4a4ad6;      /* 6.48:1 on white */
+  --sen-cor-marca-forte: #4a4ad6;      /* hover on a violet fill */
+  --sen-cor-marca-tenue: #f0f0ff;      /* wash behind a selected row */
+  --sen-cor-marca-sobre: #ffffff;      /* 4.74:1 over the violet fill */
+
+  /* ---------------------------------------------------------------------
+   * 3. State colours — LIGHT THEME
+   * -texto: labels and numbers. -marca: dots, bars, chart marks (needs 3:1).
+   * -tenue: wash. -borda: outline of the wash.
+   * ------------------------------------------------------------------- */
+  --sen-cor-ok-texto: #0a6e75;         /* 5.37:1 on base */
+  --sen-cor-ok-marca: #04818a;         /* turquoise tone 80, 4.16:1 on base */
+  --sen-cor-ok-tenue: #eaf8f8;
+  --sen-cor-ok-borda: #9fd9db;
+
+  --sen-cor-atencao-texto: #a8461e;    /* 5.28:1 on base */
+  --sen-cor-atencao-marca: #ce5a28;    /* orange tone 80 */
+  --sen-cor-atencao-tenue: #fff3eb;
+  --sen-cor-atencao-borda: #f0bb9b;
+
+  --sen-cor-alerta-texto: #b82f36;     /* 5.37:1 on base */
+  --sen-cor-alerta-marca: #b82f36;
+  --sen-cor-alerta-tenue: #fdefef;
+  --sen-cor-alerta-borda: #efb2b4;
+  /* Destructive fill: kept dark in BOTH themes so white label clears 6.00:1. */
+  --sen-cor-perigo-fundo: #b82f36;
+  --sen-cor-perigo-fundo-forte: #9c262c;
+  --sen-cor-perigo-sobre: #ffffff;
+
+  --sen-cor-info-texto: #0059db;       /* 5.44:1 on base */
+  --sen-cor-info-marca: #0059db;
+  --sen-cor-info-tenue: #ebf2ff;
+  --sen-cor-info-borda: #a9c8f5;
+
+  /* "Generated by AI" marker: the IA vertical purple, never a state colour. */
+  --sen-cor-ia-texto: #8b1bb6;
+  --sen-cor-ia-marca: #9e1ace;
+  --sen-cor-ia-tenue: #f8edfd;
+  --sen-cor-ia-borda: #ddb6ef;
+
+  /* ---------------------------------------------------------------------
+   * 4. Dataviz — LIGHT THEME
+   * Marks use the tone-80 variants so every stroke clears 3:1 on a white plot.
+   * ------------------------------------------------------------------- */
+  --sen-viz-serie-1: #4a4ad6;  /* the series under audit */
+  --sen-viz-serie-2: #04818a;
+  --sen-viz-serie-3: #ce5a28;
+  --sen-viz-serie-4: #0059db;
+  --sen-viz-serie-5: #9e1ace;
+  --sen-viz-serie-6: #63688a;
+
+  --sen-viz-banda: rgba(74, 74, 214, 0.18); /* confidence interval fill */
+  --sen-viz-banda-borda: rgba(74, 74, 214, 0.45);
+  --sen-viz-ponto: #181a27;    /* the point estimate */
+  --sen-viz-meta: #181a27;     /* target line: dashed, neutral, never a state colour */
+  --sen-viz-grade: #dcdeea;
+  --sen-viz-eixo: #63688a;
+  --sen-viz-vazio: #b5bacb;    /* "no observation in this stratum" hatch */
+
+  /* ---------------------------------------------------------------------
+   * 5. Typography — Sora, the only typeface. Segoe UI is the Brandbook fallback.
+   * ------------------------------------------------------------------- */
+  --sen-fonte: "Sora", "Segoe UI", system-ui, sans-serif;
+  --sen-fonte-numero: "Sora", "Segoe UI", system-ui, sans-serif;
+
+  --sen-peso-extralight: 200; /* titles only, 24px and up */
+  --sen-peso-regular: 400;
+  --sen-peso-semibold: 600;
+
+  /* size / line-height pairs */
+  --sen-tipo-display-tam: 2rem;      /* 32px */
+  --sen-tipo-display-alt: 1.15;
+  --sen-tipo-titulo-1-tam: 1.5rem;   /* 24px */
+  --sen-tipo-titulo-1-alt: 1.2;
+  --sen-tipo-titulo-2-tam: 1.25rem;  /* 20px */
+  --sen-tipo-titulo-2-alt: 1.3;
+  --sen-tipo-titulo-3-tam: 1rem;     /* 16px */
+  --sen-tipo-titulo-3-alt: 1.4;
+  --sen-tipo-corpo-tam: 0.875rem;    /* 14px */
+  --sen-tipo-corpo-alt: 1.5;
+  --sen-tipo-apoio-tam: 0.8125rem;   /* 13px */
+  --sen-tipo-apoio-alt: 1.45;
+  --sen-tipo-etiqueta-tam: 0.6875rem;/* 11px, uppercase SemiBold */
+  --sen-tipo-etiqueta-alt: 1.2;
+  --sen-tipo-etiqueta-espaco: 0.08em;
+
+  --sen-tipo-numero-g-tam: 1.75rem;  /* 28px, number plate */
+  --sen-tipo-numero-m-tam: 1.125rem; /* 18px, highlighted cell */
+  --sen-tipo-numero-p-tam: 0.875rem; /* 14px, table body */
+
+  /* ---------------------------------------------------------------------
+   * 6. Spacing — 4px base. Dense tables use esp-2/esp-3 only.
+   * ------------------------------------------------------------------- */
+  --sen-esp-1: 2px;
+  --sen-esp-2: 4px;
+  --sen-esp-3: 8px;
+  --sen-esp-4: 12px;
+  --sen-esp-5: 16px;
+  --sen-esp-6: 24px;
+  --sen-esp-7: 32px;
+  --sen-esp-8: 48px;
+  --sen-esp-9: 64px;
+
+  --sen-largura-conteudo: 1280px;
+  --sen-altura-linha-tabela: 36px;
+
+  /* ---------------------------------------------------------------------
+   * 7. Radii — the Brandbook proprietary shape.
+   * The brand shape is a rectangle with TWO opposite rounded corners and two
+   * square ones (top-left + bottom-right). Use the shorthand tokens below.
+   * Everything interactive uses the uniform 8-20px rounding the Brandbook
+   * prescribes for systems.
+   * ------------------------------------------------------------------- */
+  --sen-raio-marca-g: 40px;
+  --sen-raio-marca-m: 24px;
+  --sen-raio-marca-p: 12px;
+  --sen-forma-marca-g: var(--sen-raio-marca-g) 0 var(--sen-raio-marca-g) 0;
+  --sen-forma-marca-m: var(--sen-raio-marca-m) 0 var(--sen-raio-marca-m) 0;
+  --sen-forma-marca-p: var(--sen-raio-marca-p) 0 var(--sen-raio-marca-p) 0;
+
+  --sen-raio-cartao: 16px;
+  --sen-raio-controle: 10px;
+  --sen-raio-campo: 10px;
+  --sen-raio-pilula: 999px;
+  --sen-raio-barra: 2px; /* confidence bar caps */
+
+  /* ---------------------------------------------------------------------
+   * 8. Borders, shadows, focus, motion
+   * ------------------------------------------------------------------- */
+  --sen-traco-fino: 1px;
+  --sen-traco-medio: 2px;
+  --sen-traco-destaque: 3px; /* left edge of a state card */
+
+  --sen-sombra-1: 0 1px 2px rgba(24, 26, 39, 0.06);
+  --sen-sombra-2: 0 4px 12px rgba(24, 26, 39, 0.08);
+  --sen-sombra-3: 0 12px 32px rgba(24, 26, 39, 0.14);
+
+  --sen-foco-cor: #5c5cff;
+  --sen-foco-anel: 0 0 0 2px var(--sen-cor-fundo-superficie), 0 0 0 4px var(--sen-foco-cor);
+  --sen-foco-deslocamento: 2px;
+
+  --sen-mov-rapido: 120ms;
+  --sen-mov-padrao: 180ms;
+  --sen-mov-curva: cubic-bezier(0.2, 0, 0.1, 1);
+
+  --sen-z-cabecalho: 100;
+  --sen-z-popover: 200;
+  --sen-z-dialogo: 300;
+
+  color-scheme: light;
+}
+
+/* -----------------------------------------------------------------------
+ * DARK THEME
+ * Surfaces walk up the grey ramp: base 100 -> surface 95 -> raised 80.
+ * Accent marks switch to the tone-40 variants, which are the ones that read
+ * on a dark ground; the tone-80 variants stay in the light theme.
+ * --------------------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --sen-cor-fundo-base: #181a27;
+    --sen-cor-fundo-superficie: #1f2233;
+    --sen-cor-fundo-elevado: #2b2f47;
+    --sen-cor-fundo-afundado: #181a27;
+    --sen-cor-fundo-inverso: #f1f2f7;
+
+    --sen-cor-borda-sutil: #2b2f47;
+    --sen-cor-borda-media: #3c4160;
+    --sen-cor-borda-forte: #63688a;
+
+    --sen-cor-texto-forte: #f1f2f7;      /* 14.07:1 on surface */
+    --sen-cor-texto-medio: #c2c6d8;      /*  9.26:1 on surface */
+    --sen-cor-texto-suave: #a6abc2;      /*  6.91:1 on surface */
+    --sen-cor-texto-inverso: #181a27;
+    --sen-cor-texto-desabilitado: #63688a;
+
+    --sen-cor-marca: #5c5cff;
+    --sen-cor-marca-texto: #9d9dff;      /* 6.52:1 on surface */
+    --sen-cor-marca-forte: #7a7aff;
+    --sen-cor-marca-tenue: #232447;
+    --sen-cor-marca-sobre: #ffffff;
+
+    --sen-cor-ok-texto: #2ed9d9;
+    --sen-cor-ok-marca: #00bebe;
+    --sen-cor-ok-tenue: #16303a;
+    --sen-cor-ok-borda: #0f5c61;
+
+    --sen-cor-atencao-texto: #ff9759;
+    --sen-cor-atencao-marca: #ff7c2f;
+    --sen-cor-atencao-tenue: #36231a;
+    --sen-cor-atencao-borda: #7a421f;
+
+    --sen-cor-alerta-texto: #ff6b70;
+    --sen-cor-alerta-marca: #e4484d;
+    --sen-cor-alerta-tenue: #361d20;
+    --sen-cor-alerta-borda: #7a2f33;
+    --sen-cor-perigo-fundo: #b82f36;
+    --sen-cor-perigo-fundo-forte: #d13b43;
+    --sen-cor-perigo-sobre: #ffffff;
+
+    --sen-cor-info-texto: #4da6ff;
+    --sen-cor-info-marca: #3399ff;
+    --sen-cor-info-tenue: #152a44;
+    --sen-cor-info-borda: #1f4f82;
+
+    --sen-cor-ia-texto: #c88ff0;
+    --sen-cor-ia-marca: #af69e2;
+    --sen-cor-ia-tenue: #2a1b3a;
+    --sen-cor-ia-borda: #5c3a77;
+
+    --sen-viz-serie-1: #9d9dff;
+    --sen-viz-serie-2: #00bebe;
+    --sen-viz-serie-3: #ff7c2f;
+    --sen-viz-serie-4: #3399ff;
+    --sen-viz-serie-5: #af69e2;
+    --sen-viz-serie-6: #a6abc2;
+
+    --sen-viz-banda: rgba(157, 157, 255, 0.24);
+    --sen-viz-banda-borda: rgba(157, 157, 255, 0.55);
+    --sen-viz-ponto: #f1f2f7;
+    --sen-viz-meta: #c2c6d8;
+    --sen-viz-grade: #2b2f47;
+    --sen-viz-eixo: #a6abc2;
+    --sen-viz-vazio: #3c4160;
+
+    --sen-sombra-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --sen-sombra-2: 0 4px 12px rgba(0, 0, 0, 0.45);
+    --sen-sombra-3: 0 12px 32px rgba(0, 0, 0, 0.55);
+
+    --sen-foco-cor: #9d9dff;
+
+    color-scheme: dark;
+  }
+}
+
+/* Forced dark: same block, so the two paths never drift. */
+:root[data-tema="escuro"] {
+  --sen-cor-fundo-base: #181a27;
+  --sen-cor-fundo-superficie: #1f2233;
+  --sen-cor-fundo-elevado: #2b2f47;
+  --sen-cor-fundo-afundado: #181a27;
+  --sen-cor-fundo-inverso: #f1f2f7;
+
+  --sen-cor-borda-sutil: #2b2f47;
+  --sen-cor-borda-media: #3c4160;
+  --sen-cor-borda-forte: #63688a;
+
+  --sen-cor-texto-forte: #f1f2f7;
+  --sen-cor-texto-medio: #c2c6d8;
+  --sen-cor-texto-suave: #a6abc2;
+  --sen-cor-texto-inverso: #181a27;
+  --sen-cor-texto-desabilitado: #63688a;
+
+  --sen-cor-marca: #5c5cff;
+  --sen-cor-marca-texto: #9d9dff;
+  --sen-cor-marca-forte: #7a7aff;
+  --sen-cor-marca-tenue: #232447;
+  --sen-cor-marca-sobre: #ffffff;
+
+  --sen-cor-ok-texto: #2ed9d9;
+  --sen-cor-ok-marca: #00bebe;
+  --sen-cor-ok-tenue: #16303a;
+  --sen-cor-ok-borda: #0f5c61;
+
+  --sen-cor-atencao-texto: #ff9759;
+  --sen-cor-atencao-marca: #ff7c2f;
+  --sen-cor-atencao-tenue: #36231a;
+  --sen-cor-atencao-borda: #7a421f;
+
+  --sen-cor-alerta-texto: #ff6b70;
+  --sen-cor-alerta-marca: #e4484d;
+  --sen-cor-alerta-tenue: #361d20;
+  --sen-cor-alerta-borda: #7a2f33;
+  --sen-cor-perigo-fundo: #b82f36;
+  --sen-cor-perigo-fundo-forte: #d13b43;
+  --sen-cor-perigo-sobre: #ffffff;
+
+  --sen-cor-info-texto: #4da6ff;
+  --sen-cor-info-marca: #3399ff;
+  --sen-cor-info-tenue: #152a44;
+  --sen-cor-info-borda: #1f4f82;
+
+  --sen-cor-ia-texto: #c88ff0;
+  --sen-cor-ia-marca: #af69e2;
+  --sen-cor-ia-tenue: #2a1b3a;
+  --sen-cor-ia-borda: #5c3a77;
+
+  --sen-viz-serie-1: #9d9dff;
+  --sen-viz-serie-2: #00bebe;
+  --sen-viz-serie-3: #ff7c2f;
+  --sen-viz-serie-4: #3399ff;
+  --sen-viz-serie-5: #af69e2;
+  --sen-viz-serie-6: #a6abc2;
+
+  --sen-viz-banda: rgba(157, 157, 255, 0.24);
+  --sen-viz-banda-borda: rgba(157, 157, 255, 0.55);
+  --sen-viz-ponto: #f1f2f7;
+  --sen-viz-meta: #c2c6d8;
+  --sen-viz-grade: #2b2f47;
+  --sen-viz-eixo: #a6abc2;
+  --sen-viz-vazio: #3c4160;
+
+  --sen-sombra-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sen-sombra-2: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --sen-sombra-3: 0 12px 32px rgba(0, 0, 0, 0.55);
+
+  --sen-foco-cor: #9d9dff;
+
+  color-scheme: dark;
+}
+
+/* -----------------------------------------------------------------------
+ * Base — the minimum the tokens need to behave. No component styling here.
+ * --------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--sen-cor-fundo-base);
+  color: var(--sen-cor-texto-forte);
+  font-family: var(--sen-fonte);
+  font-size: var(--sen-tipo-corpo-tam);
+  line-height: var(--sen-tipo-corpo-alt);
+  font-weight: var(--sen-peso-regular);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Every figure that carries a measurement aligns by digit. */
+.sen-numero {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  text-align: right;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: var(--sen-traco-medio) solid var(--sen-foco-cor);
+  outline-offset: var(--sen-foco-deslocamento);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
