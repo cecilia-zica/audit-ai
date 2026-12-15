@@ -58,9 +58,11 @@ def perguntar(imagem: bytes, instrucao: str, esquema: dict, tempo_limite: int = 
             "responseSchema": esquema,
         },
     }
+    # A chave vai no cabecalho, e nao na query string: a URL inteira aparece em log
+    # de servidor, em proxy e em rastro de excecao, e levaria a credencial junto.
     resposta = requests.post(
         f"{RAIZ}/{MODELO}:generateContent",
-        params={"key": _chave()},
+        headers={"x-goog-api-key": _chave()},
         json=corpo,
         timeout=tempo_limite,
     )

@@ -93,14 +93,14 @@ cd frontend && npm run dev   # o painel (:5173)
 
 - [ ] **Renomear a pasta** `~/repos/github/sentinela` → `~/repos/github/dona-norma`.
       Atenção: derruba a API e o Vite rodando; parar os dois antes.
-- [ ] **Criar o repositório no GitHub e subir.** Sem isso o PC pessoal não clona, e a
+- [x] **Criar o repositório no GitHub e subir.** Feito em 15/12: `audit-ai`, branch `feat/dona-norma`, história reescrita do zero em 8 commits. Sem isso o PC pessoal não clona, e a
       demo roda lá (o PC do trabalho não tem acesso à IA).
 - [ ] **Ensaio cronometrado**, duas vezes, na quarta à noite. Nunca cortar.
 - [ ] Garantir `demo_backup.db` e a git tag antes do congelamento.
 
 ### 4.1.1 Gemini — achados de 15/12 ao testar ao vivo
 
-- [ ] **ROTACIONAR A CHAVE `GEMINI_API_KEY`.** Ela vai na *query string* da URL, e
+- [ ] **ROTACIONAR A CHAVE `GEMINI_API_KEY`.** O código parou de mandá-la na URL em 15/12, mas a que vazou continua válida até ela girar. Ela vai na *query string* da URL, e
       `raise_for_status()` coloca a URL inteira na mensagem da exceção. Qualquer erro
       HTTP escreve a chave no log. Além de rotacionar, mandar a chave no cabeçalho
       `x-goog-api-key` em vez da query string, e truncar a URL no erro
@@ -151,19 +151,19 @@ planejado.
 - [ ] **Cortar texto** onde ainda houver prosa. O que for explicação legítima vira
       toggle (`<details>`, ícone de ajuda). Menos prosa, mais número e gráfico.
 - [ ] **Mais gráfico onde hoje tem parágrafo.**
-- [ ] Pasta `frontend/src/norma/` reunindo a personagem: `falas.ts`, `gatilhos.ts`,
+- [x] Pasta `frontend/src/norma/` reunindo a personagem: `falas.ts`, `gatilhos.ts`,
       visual e README. Hoje está espalhado entre `componentes/` e `dominio/`.
-- [ ] Atualizar o artefato **"Guia do Sentinela"** → Dona Norma. Além do nome, os
+- [x] Atualizar o artefato **"Guia do Sentinela"** (versão 3, 15/12) → Dona Norma. Além do nome, os
       números estão velhos: diz amostra **166** e **52%** da semana; hoje é **95** e
       **31,7%**. E a nota de que "o painel entra em seguida" caducou: o painel existe.
 
 ### 4.4 Dívidas técnicas registradas, sem urgência
 
-- [ ] `limite_v_cramer` continua na política **sem leitor**. Só terá quando existir a
+- [x] `limite_v_cramer` ganhou leitor com a rota de deriva. Só terá quando existir a
       rota de deriva (`GET /semanas/{s}/deriva`). É próximo passo declarado, não campo
       fantasma. (Os campos `custo_hora` e `semanas_para_alarme` tiveram o **controle
       removido** da Admin em 15/12, porque controle que não muda número é tela mentindo.)
-- [ ] `GET /semanas/{s}/deriva` — qui-quadrado + V de Cramér. A função existe no
+- [x] `GET /semanas/{s}/deriva` — qui-quadrado + V de Cramér. A função existe no
       domínio (`qui_quadrado_com_cramer`), falta a rota.
 
 ---
