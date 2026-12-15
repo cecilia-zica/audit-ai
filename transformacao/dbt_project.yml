@@ -1,0 +1,22 @@
+name: norma
+version: '1.0.0'
+config-version: 2
+
+profile: norma
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  norma:
+    # The whole warehouse lives inside the attached SQLite file (alias "app").
+    # Schema stays "main" and is set only in profiles.yml: repeating it here
+    # would make dbt build "main_main" and the SQLite writer refuses that.
+    +database: app
+    +materialized: table

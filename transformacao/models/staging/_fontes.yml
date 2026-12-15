@@ -1,0 +1,37 @@
+version: 2
+
+sources:
+  - name: ia
+    description: >
+      Tabelas congeladas pela ingestao semanal da Dona Norma. Grao de cada linha:
+      uma decisao da IA sobre um documento, num ciclo.
+    database: app
+    schema: main
+    tables:
+      - name: origem_decisao
+        description: "Grao: documento x ciclo. O historico completo das decisoes da IA."
+        columns:
+          - name: documento_id
+            description: "Identificador do documento lido pela IA."
+            tests: [not_null]
+          - name: ciclo
+            description: "Numero da releitura do documento. 1 e a primeira passagem."
+            tests: [not_null]
+      - name: ingestao
+        description: "Grao: um lote ingerido (uma semana congelada). Guarda o hash do lote."
+
+  - name: app
+    description: >
+      Tabelas escritas pelo propria Dona Norma (SQLAlchemy). O dbt so le: sorteio e
+      revisao continuam sendo responsabilidade da aplicacao.
+    database: app
+    schema: main
+    tables:
+      - name: predicao
+        description: "Grao: documento x semana. A predicao que o app guardou para sortear."
+      - name: lote
+        description: "Grao: um sorteio semanal, com semente e configuracao."
+      - name: amostra
+        description: "Grao: documento sorteado dentro de um lote, com peso e fpc."
+      - name: revisao
+        description: "Grao: uma resposta humana sobre uma unidade amostrada."

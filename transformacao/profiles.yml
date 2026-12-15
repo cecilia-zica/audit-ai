@@ -1,0 +1,14 @@
+norma:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ':memory:'
+      schema: main
+      threads: 1
+      extensions:
+        - sqlite
+      attach:
+        - path: ../demo.db
+          alias: app
+          type: sqlite

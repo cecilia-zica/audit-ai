@@ -1,0 +1,128 @@
+version: 2
+
+models:
+  - name: fct_documento_semana
+    description: >
+      Grao: um documento, por semana, na decisao que vale. Uma linha por par
+      documento x semana. E a tabela que o painel conta para dizer quantos
+      documentos a IA decidiu sozinha e quantos foram para gente.
+    columns:
+      - name: documento_id
+        description: "Documento."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                  to: ref('stg_ia__decisao')
+                  field: documento_id
+      - name: semana
+        description: "Semana ISO da decisao."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                  to: ref('dim_semana')
+                  field: semana
+      - name: tipo
+        description: "Tipo previsto pelo leitor."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                  to: ref('dim_tipo')
+                  field: tipo
+      - name: braco
+        description: "Braco da decisao: aceite automatico, revisao humana ou recusa."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                  values: ['aceito_auto', 'revisao_humana', 'recusado_auto']
+          - relationships:
+              arguments:
+                  to: ref('dim_braco')
+                  field: braco
+      - name: confianca
+        description: "Confianca do leitor, entre 0 e 1."
+        tests: [not_null]
+      - name: ciclo
+        description: "Ciclo da decisao que prevaleceu."
+        tests: [not_null]
+
+  - name: fct_estrato_semana
+    description: >
+      Grao: tipo previsto x semana. Guarda o N de cada estrato (tipo x braco)
+      naquela semana, que e o denominador dos pesos do sorteio.
+    columns:
+      - name: tipo
+        description: "Tipo previsto."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                  to: ref('dim_tipo')
+                  field: tipo
+      - name: semana
+        description: "Semana ISO."
+        tests: [not_null]
+      - name: n_documentos
+        description: "Quantos documentos daquele tipo a IA decidiu na semana."
+        tests: [not_null]
+    tests:
+      - combinacao_unica:
+          arguments:
+              combinacao: "tipo, semana"
+
+  - name: fct_unidade_amostrada
+    description: >
+      Grao: um documento sorteado. So ganha linhas depois que a aplicacao
+      sorteia um lote; antes disso fica vazia de proposito, porque ainda nao
+      houve sorteio - nao e falta de dado no periodo.
+    columns:
+      - name: amostra_id
+        description: "Unidade amostrada."
+    tests:
+      - combinacao_unica:
+          arguments:
+              combinacao: "amostra_id"
+
+  - name: dim_tipo
+    description: "Grao: um tipo de documento previsto pelo leitor."
+    columns:
+      - name: tipo
+        description: "Tipo previsto."
+        tests: [not_null, unique]
+
+  - name: dim_braco
+    description: "Grao: um braco da decisao, com a explicacao do que ele significa."
+    columns:
+      - name: braco
+        description: "Braco da decisao."
+        tests: [not_null, unique]
+      - name: descricao
+        description: "O que aquele braco quer dizer, em uma frase."
+
+  - name: dim_versao
+    description: "Grao: um par versao do leitor x versao do motor de decisao."
+    columns:
+      - name: versao_leitor
+        description: "Versao do modelo que leu o documento."
+        tests: [not_null]
+      - name: versao_motor
+        description: "Versao da regra que transformou confianca em decisao."
+        tests: [not_null]
+    tests:
+      - combinacao_unica:
+          arguments:
+              combinacao: "versao_leitor, versao_motor"
+
+  - name: dim_semana
+    description: >
+      Grao: uma semana ISO ingerida, com a origem, o horario e o hash do lote
+      que o job de ingestao registrou.
+    columns:
+      - name: semana
+        description: "Semana ISO."
+        tests: [not_null, unique]
+      - name: hash_lote
+        description: "Hash do lote congelado naquela semana."

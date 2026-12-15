@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: int_decisao_vigente
+    description: >
+      Grao: um documento, por semana, na sua decisao mais recente. E aqui que o
+      grao do projeto e aplicado - fica com o maior ciclo de cada par
+      documento x semana e descarta as releituras anteriores.
+    columns:
+      - name: documento_id
+        description: "Documento."
+        tests: [not_null]
+      - name: semana
+        description: "Semana ISO."
+        tests: [not_null]
+      - name: ciclo
+        description: "Ciclo que prevaleceu - o maior do par documento x semana."
+        tests: [not_null]

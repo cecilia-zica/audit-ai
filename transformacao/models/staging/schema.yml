@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: stg_ia__decisao
+    description: >
+      Grao: uma decisao da IA sobre um documento, num ciclo. E 1:1 com
+      origem_decisao - so renomeia e tipa, sem nenhum join. O historico inteiro
+      de releituras fica aqui, inclusive os ciclos que ja foram substituidos.
+    columns:
+      - name: documento_id
+        description: "Documento lido pela IA."
+        tests: [not_null]
+      - name: ciclo
+        description: "Numero da releitura. O maior ciclo e o que vale."
+        tests: [not_null]
+      - name: semana
+        description: "Semana ISO em que a decisao foi congelada."
+        tests: [not_null]
+      - name: tipo
+        description: "Tipo previsto pelo leitor (tipo_previsto na origem)."
+        tests: [not_null]
+      - name: braco
+        description: "Braco da decisao (veredito na origem)."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                  values: ['aceito_auto', 'revisao_humana', 'recusado_auto']
+      - name: confianca
+        description: "Confianca do leitor na leitura, entre 0 e 1."
+        tests: [not_null]
+    tests:
+      - combinacao_unica:
+          arguments:
+              combinacao: "documento_id, semana, ciclo"
+
+  - name: stg_app__predicao
+    description: >
+      Grao: documento x semana, como o app guardou a predicao para sortear.
+      Vazia ate o app rodar a primeira semana.
+    columns:
+      - name: predicao_id
+        description: "Chave da predicao no banco do app."
+
+  - name: stg_app__amostra
+    description: >
+      Grao: documento sorteado dentro de um lote. Traz o peso e o fpc que a
+      aplicacao calculou no sorteio. Vazia ate o primeiro sorteio.
+    columns:
+      - name: amostra_id
+        description: "Chave da unidade amostrada."
+
+  - name: stg_app__revisao
+    description: >
+      Grao: uma resposta humana sobre uma unidade amostrada. Uma correcao
+      aponta para a revisao que ela substitui. Vazia ate a primeira revisao.
+    columns:
+      - name: revisao_id
+        description: "Chave da revisao."
